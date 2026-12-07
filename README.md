@@ -87,7 +87,8 @@ Not yet built:
 * PNG card parsing (tEXt/iTXt `chara` chunk) and evolved-card export
 * The deterministic core engine / game loop (`controller.py`, `view.py`
   are still placeholders)
-* Narrative renderer (runtime flavor prose during play)
+* Narrative renderer + single-fork event choices (planned inside the
+  Terminal MVP, Milestone 1B — after the core loop)
 * Actual image rendering (prompts are stored; `Image.path` is empty)
 * Web frontend/API (target platform is web; decided: Python + SQLite
   backend, JSON for export)
@@ -110,6 +111,75 @@ src/
       imagegen.py      sprite/cutin/CG prompt pipeline
 mira_sol_campaign.json sample output from the live trial
 ```
+
+---
+
+## Roadmap
+
+**Immediate priority: Terminal MVP.** A playable text-only version in
+the terminal comes next — before any visual rendering, image display,
+or web UI work. Build order inside the MVP: the deterministic loop
+first, then the AI "flavoring" layer on top of it.
+
+### Milestone 1A — Terminal core loop (deterministic, no LLM)
+
+Goal: run one complete campaign (e.g. 27 turns) from start to finish
+in the terminal, with all mechanics resolved by code.
+
+- [ ] Load a campaign (JSON file or from SQLite via `data.py`)
+- [ ] Run state: current turn, stat values, energy, event history
+- [ ] Turn loop: show status → player picks an action →
+      actions include Train (choose a stat/facility), Rest, Recreation
+- [ ] Resolve scheduled story events on their turn (print story beats
+      as plain text for now)
+- [ ] Resolve random-pool events with a seeded RNG (deterministic
+      per seed, so runs are reproducible)
+- [ ] Apply `requires` conditions, `StatCheck`s, and stat deltas;
+      a failed fatal gate ends the run (game over → retry)
+- [ ] Finale: surviving the final turn/gate gives an ending summary
+- [ ] Terminal view/controller (`view.py` / `controller.py`)
+- [ ] Optional if easy: save/resume a run mid-campaign
+
+### Milestone 1B — AI flavoring during play
+
+Goal: flavor the loop's outcomes with LLM narration and give events
+one branching decision — without handing the campaign structure to
+the AI.
+
+- [ ] **Single fork per event:** an eligible story/random event may
+      present exactly one decision with two options (e.g. safe route
+      vs. a stat-checked risky route). Both options reconverge to the
+      main timeline — no global branching graph / FSM; only state
+      (stats, energy, mood, history) differs. Fatal gates stay fixed
+      tests in this version.
+- [ ] Player sees each option's description and requirement/check
+      before choosing; the engine resolves the chosen option
+      deterministically (requirements, check, deltas, mood/energy).
+- [ ] **LLM narration after resolution:** the engine decides the
+      mechanical outcome first; the narrator then writes flavor prose
+      from the persona (voice/goal/flaw), the event beats, the chosen
+      option, and the exact result — never rewriting the outcome.
+      Scope for MVP: events, forks, and gates.
+- [ ] Fallback: if narration is disabled or the LLM call fails, print
+      the template beats/mechanical result lines instead.
+- [ ] Generation side: mark fork events in the skeleton step and
+      expand exactly two options in the final JSON step; validate at
+      parse time (unique ids, valid stat refs, both paths reconverge).
+
+Acceptance: a full campaign can be played start-to-finish in the
+terminal from `mira_sol_campaign.json`; the same seed reproduces the
+same mechanical run; fork choices visibly change state but not the
+timeline; narration can be turned off and the game still plays
+identically; fatal gates actually end runs.
+
+### Later milestones (in order)
+
+2. **PNG ingestion** — parse a real SillyTavern card PNG and feed its
+   text into the existing generation chain; evolved-card PNG export
+   after runs work.
+3. **Image rendering** — actually generate sprite/cutin/CG files from
+   the stored prompts and fill in `Image.path`.
+4. **Web version** — API + frontend over the proven terminal mechanics.
 
 ---
 
