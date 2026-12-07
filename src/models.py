@@ -14,6 +14,7 @@ class Stat:
     high_desc: str = "" # How this reads at a high value — for checkpoint prose
     low_desc: str = "" # How this reads at a low value — for checkpoint prose
     growth_factor: any = None # Any for now, we'll figure it out as thing goes along
+    cutin: Image|None = None # 1:1 cut-in image of character training this stat
 
 # --------------------
 # MEDIA
@@ -26,7 +27,7 @@ class Image:
     type: str|None = None # I forgot how to type enum. Anyway, there are three types. CG, Sprite, and Asset
     prompt: str|None = None # The prompt used to generate this image
     generation_data: str|None = None # The image metadata
-    path:str
+    path: str = ""
 
 
 
@@ -69,6 +70,7 @@ class Emotion:
     id: str = ""
     name: str = "" # happy, sad, angry, etc.
     desc: str = ""
+    prompt: str = "" # Expression + pose/body-language tags ONLY (no appearance, no outfit)
 
 
 @dataclass
@@ -76,6 +78,7 @@ class Outfit:
     id: str = ""
     name: str = "" # casual, uniform, battle, etc.
     desc: str = ""
+    prompt: str = "" # Outfit tags ONLY (clothes, accessories) — reused in every sprite prompt
     sprites: dict[str, Image] | None = None # emotion_id -> sprite, one per emotion
 
 
@@ -121,6 +124,7 @@ class Event:
     requires: list[Condition]|None = None # ALL must be true or event doesn't fire (AND)
     check: StatCheck|None = None # Stat test on fire. None = no check (pure story/modifier)
     stat_delta: dict[str, int]|None = None # stat_id -> change applied when it fires (no-check events)
+    cg: Image|None = None # Landscape CG of this event happening
 
 
 @dataclass
