@@ -1,6 +1,10 @@
 # Project Codex: "AI" (Working Title)
 ### *A Zero-Cost Roguelite Management Sim for Tavern/Chub Character Cards*
 
+> **Development disclosure:** This project is vibe-coded. A substantial
+> portion of the code, prompts, and documentation was generated with AI
+> coding assistants, under human direction and review.
+
 ---
 
 ## Architecture Overview
@@ -28,6 +32,83 @@
  ┌────────────────────────────────────────┐
  │ 4. Card Exporter (Tavern Spec)         │ ──> Saves evolved PNG back to user's drive
  └────────────────────────────────────────┘
+```
+
+---
+
+## Development Status
+
+Implemented so far (Python core; web UI comes later):
+
+* **Data models (`src/models.py`)** — plain dataclasses for the whole
+  domain: `Persona` (with appearance/speech/traits/goal/flaw for story
+  generation), `Stat` (with training + high/low prose descriptions),
+  `Event`/`StatCheck`/`Condition` (scheduled story beats, fatal gates,
+  random-pool events, stat requirements and modifiers), `Campaign`
+  (one full run: Persona + Stats + Events), plus VN sprite types
+  (`Outfit`/`Emotion`/`Image`).
+* **Database (`src/data.py`)** — SQLite via Python stdlib. One
+  `campaigns` table; each Campaign is stored as a JSON blob (WAL
+  mode). Full CRUD: `create_campaign`, `get_campaign`,
+  `list_campaigns`, `update_campaign`, `delete_campaign`. JSON files
+  remain the export/interchange format; PocketBase is a possible
+  later move if accounts/cloud hosting are ever needed.
+* **LLM client (`src/utils/llm.py`)** — OpenAI-compatible only, stdlib
+  `urllib`, no dependencies. Works with KoboldCpp, Ollama, OpenRouter,
+  Google AI Studio, or OpenAI. Config via constructor args or
+  `OPENAI_BASE_URL` / `OPENAI_API_KEY` / `OPENAI_MODEL` env vars.
+* **Campaign generation chain (`src/utils/textgen/`)** — deliberately
+  *not* one-shot, so small (4B-class) models can run it. Five steps,
+  JSON only at the end:
+  1. character facts (labeled lines) → `Persona`
+  2. character arc (numbered list over the run's turns)
+  3. stats the arc needs (labeled blocks; exactly 4)
+  4. event skeleton (one line per event: turn/kind/gate threshold)
+  5. final campaign JSON assembled from all of the above
+  Templates live in `prompts.py` (tweak zone); parsing in `parser.py`.
+* **Image prompt pipeline (`image_prompts.py` + `imagegen.py`)** —
+  generates *prompts*, not images yet. Prompts are assembled from
+  reusable parts: character `base_prompt` + one default `Outfit.prompt`
+  + per-item fragment + style tail.
+  * Sprites: one outfit × 6 emotions; each fragment is pose/expression
+    only (no appearance/outfit), stored on `Outfit.sprites`.
+  * Cut-ins: one per stat/facility (1:1), stored on `Stat.cutin`.
+  * CGs: one landscape scene prompt per event, stored on `Event.cg`.
+* **Live trial** — the chain was run end-to-end on a free OpenRouter
+  model (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`) with an
+  invented character card (Mira Sol, skyport kite-racer). Result:
+  `mira_sol_campaign.json` in the project root — complete Persona,
+  4 stats, 15 events in ~3 minutes. Known issues spotted: the arc
+  spent its finale early (turns 20–21 of 27), and one random event's
+  `stat_delta` came back in the wrong shape.
+
+Not yet built:
+
+* PNG card parsing (tEXt/iTXt `chara` chunk) and evolved-card export
+* The deterministic core engine / game loop (`controller.py`, `view.py`
+  are still placeholders)
+* Narrative renderer (runtime flavor prose during play)
+* Actual image rendering (prompts are stored; `Image.path` is empty)
+* Web frontend/API (target platform is web; decided: Python + SQLite
+  backend, JSON for export)
+
+Current layout:
+
+```
+src/
+  models.py            dataclasses (domain)
+  data.py              SQLite Campaign CRUD
+  controller.py        (placeholder)
+  view.py              (placeholder)
+  utils/
+    llm.py             OpenAI-compatible client
+    textgen/
+      prompts.py       campaign chain templates (tweak zone)
+      parser.py        simple-format + JSON parsers
+      generator.py     5-step campaign pipeline
+      image_prompts.py image prompt templates (tweak zone)
+      imagegen.py      sprite/cutin/CG prompt pipeline
+mira_sol_campaign.json sample output from the live trial
 ```
 
 ---
