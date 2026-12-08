@@ -102,6 +102,7 @@ class StatCheck:
     stat_id: str = "" # Which stat is tested (Stat.id)
     threshold: int = 0 # Stat value needed to pass
     fatal_on_fail: bool = False # True = gate: fail is game over. False = just pass/fail outcomes
+    secondary: list[Condition]|None = None # Extra AND thresholds — ALL must pass too (e.g. secondary stat >= 20)
     pass_desc: str = "" # Story hint for what happens on pass
     fail_desc: str = "" # Story hint for what happens on fail
     pass_delta: dict[str, int]|None = None # stat_id -> stat change on pass

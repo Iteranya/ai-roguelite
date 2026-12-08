@@ -1,0 +1,496 @@
+{
+  "id": "",
+  "name": "The Halcyon Cup: A Racer's Resolve",
+  "desc": "Mira Sol, a former kite-racer from the floating city of Veyra, returns to compete in the Halcyon Cup to clear her family’s dock debts. Despite her stubbornness and reluctance to ask for help, she navigates a series of challenges—from storm damage and technological rivalries to personal injury and financial pressure—culminating in a final race that tests her growth and loyalty. Her journey blends tradition with innovation, revealing how resilience, trust, and vision shape her path to victory.",
+  "persona": {
+    "id": "mira_sol",
+    "name": "Mira Sol",
+    "nickname": "",
+    "short_desc": "Mira Sol, a 23-year-old former kite-racer from the floating city of Veyra, has secretly rebuilt her old racing kite to compete in the returning Halcyon Cup. She is fiercely loyal to her brother Renn and maintains a dry, sarcastic demeanor, often treating help and charity as burdens. Her goal is to win and secure her family’s financial future.",
+    "long_desc": null,
+    "base_prompt": "young, silver braid, green eyes, grease-stained gloves, red scarf, skyport city, kite-racer, stubborn, dry-humored, loyal, competitive",
+    "appearance": "Silver braid, green eyes, lean build with grease-stained flight gloves and a patched red scarf",
+    "speech_style": "Short, flat sentences with sarcastic asides and a consistent habit of calling everyone \"captain\" when annoyed",
+    "traits": [
+      "Stubborn",
+      "dry-humored",
+      "fiercely loyal",
+      "hates asking for help",
+      "treats charity like poison",
+      "values tradition"
+    ],
+    "goal": "To win the Halcyon Cup and clear her family's dock debts with the prize money",
+    "flaw": "Hates asking for help, often overestimates her independence and underestimates others' support",
+    "sprites": null,
+    "full_picture": null
+  },
+  "stats": [
+    {
+      "id": "adaptability",
+      "name": "Adaptability",
+      "desc": "Mira’s ability to adjust her traditional methods to meet changing circumstances—whether it’s new kite technology, unexpected weather, or shifting team dynamics.",
+      "stat_icon_prompt": "A silver braid flowing between a traditional kite and a sleek tech-kite, with a storm passing behind them",
+      "stat_icon_png": "🌬️",
+      "facility_name": "The dock’s workshop and during race day transitions",
+      "training_desc": "Mira observes tech-kite systems, listens to crew suggestions, and practices modifying her kite’s design under pressure, all while maintaining her routine and speaking in short, skeptical sentences.",
+      "high_desc": "She seamlessly integrates new strategies, confidently blending tradition with innovation, calling for help not as a gesture of weakness but as a natural extension of her leadership.",
+      "low_desc": "She resists change, clings to her original design, and reacts defensively when faced with anything outside her established routine.",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "resilience",
+      "name": "Resilience",
+      "desc": "Mira’s capacity to recover from setbacks—such as storm damage, injuries, or personal doubts—without breaking her resolve or defaulting to despair.",
+      "stat_icon_prompt": "Mira standing in a rainstorm, her red scarf damp, flight gloves slightly torn, but holding the kite firmly with one hand",
+      "stat_icon_png": "💧",
+      "facility_name": "The dock dockside, during recovery periods and after race losses",
+      "training_desc": "Mira sets small, daily goals (e.g., fixing one spar, walking without gloves), and quietly acknowledges when she needs a break or a nudge from others.",
+      "high_desc": "Even in the face of broken spars and headwinds, she stays composed, rallies the team, and leads with steady, grounded confidence.",
+      "low_desc": "She pushes through discomfort with visible frustration, often overestimating her strength and dismissing the need for rest or support.",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "trust",
+      "name": "Trust",
+      "desc": "Mira’s willingness to believe in others’ competence and value their contributions—especially when it comes to asking for or accepting help.",
+      "stat_icon_prompt": "Mira placing her hand over Renn’s, both looking at the team, with a soft smile and a slightly uncharacteristic pause in her speech",
+      "stat_icon_png": "👥",
+      "facility_name": "Renn’s coordination efforts, team meetings, and shared strategy sessions",
+      "training_desc": "Mira begins to notice how Renn’s quiet actions matter, and gradually starts to accept suggestions instead of dismissing them as “charity.”",
+      "high_desc": "She initiates collaborative planning, shares credit, and openly calls on Renn and the crew during the final race—showing genuine trust in their support.",
+      "low_desc": "She continues to act independently, often treating others’ efforts as interruptions or well-meaning but unnecessary.",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "vision",
+      "name": "Vision",
+      "desc": "Mira’s capacity to see beyond immediate challenges and understand the broader impact of her actions—such as how her win affects the dock’s future and her family’s survival.",
+      "stat_icon_prompt": "Mira standing at the dock’s edge, looking toward the horizon, with a financial chart in her hand and the Halcyon Cup in the background",
+      "stat_icon_png": "🌄",
+      "facility_name": "Financial meetings, conversations with creditors, and reflections after key race outcomes",
+      "training_desc": "Mira begins to track the dock’s financial health, listens to Renn’s updates, and connects her performance to the larger story of the dock’s stability.",
+      "high_desc": "She redefines her goal from personal pride to family survival, clearly articulating how her victory will transform the dock’s future.",
+      "low_desc": "She focuses only on her personal performance, viewing the competition as a personal achievement rather than a communal success.",
+      "growth_factor": 1.0,
+      "cutin": null
+    }
+  ],
+  "events": [
+    {
+      "id": "story_1",
+      "name": "The Solo Train",
+      "desc": "Mira trains alone at the dock, maintaining her racing kite with grease-stained gloves, dismissing offers of help from the crew as 'well-meaning interference'.",
+      "story": [
+        "Mira spends mornings at the dock, carefully adjusting the kite’s string tension while muttering about the crew’s constant suggestions to 'check the spars' or 'try a new harness'.",
+        "Each time someone offers to assist, she brushes them off with a dry 'Captain’s report: no need for backup, thank you,' before returning to her routine.",
+        "By midday, the kite shows small wear, but Mira insists it’s just 'the way tradition runs'—a quiet testament to her resistance to change."
+      ],
+      "turn": 1,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_2",
+      "name": "First Race, First Win",
+      "desc": "Mira enters the Halcyon Cup as a surprise entry, winning her first race with a smooth, efficient performance—still refusing to acknowledge the support of the harbor captain.",
+      "story": [
+        "Mira races in the opening heat with a calm, composed demeanor, executing her traditional maneuvers with precision and confidence.",
+        "While the crowd cheers, she remains focused on the path ahead, turning only once to acknowledge the harbor captain’s nod of approval—then promptly calls it 'a nice gesture, but not a commitment'.",
+        "After the race, she walks to the podium, hands clasped, and declares, 'I did it all by myself—no help, no thanks, no fuss.'"
+      ],
+      "turn": 7,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_1",
+      "name": "The Storm’s Test",
+      "desc": "Mira faces a storm that damages her kite during the semifinals; she insists on fixing it herself, refusing to call for backup, and nearly crashes in the final heat.",
+      "story": [
+        "A sudden gale hits during the semifinals, snapping a spar on Mira’s traditional kite and sending it spiraling into the harbor’s edge.",
+        "Instead of calling for help, Mira rushes to the repair station, working through the rain with grease-stained gloves, muttering about 'the inefficiency of modern tools'.",
+        "In the final heat, she attempts a daring recovery flight but loses balance—her kite wobbles and nearly collapses, just before the judges call it a 'near-miss'."
+      ],
+      "turn": 9,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "adaptability",
+        "threshold": 33,
+        "fatal_on_fail": true,
+        "secondary": [
+          {
+            "stat_id": "vision",
+            "op": ">=",
+            "value": 13
+          },
+          {
+            "stat_id": "trust",
+            "op": ">=",
+            "value": 9
+          }
+        ],
+        "pass_desc": "Mira successfully adapts her racing technique to the storm’s conditions, using improvised methods to stabilize her kite and complete the final heat with strong performance.",
+        "fail_desc": "Mira fails to adjust to the storm’s demands, insisting on her traditional approach and ultimately crashing the final heat, underscoring her resistance to change.",
+        "pass_delta": {
+          "adaptability": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_3",
+      "name": "The Slow Drip of Charity",
+      "desc": "Her brother Renn, concerned, quietly coordinates repairs with the team, but Mira resists, sarcastically calling Renn’s efforts 'a slow drip of charity'.",
+      "story": [
+        "Renn begins meeting with the harbor team to organize repairs after the storm, coordinating spare parts and staffing the dockside station.",
+        "Mira learns of the efforts through a series of passing notes and whispered conversations, each time responding with a dry, 'Ah, another example of the slow drip of charity.'",
+        "During a team meeting, she stands up and says, 'I’ll handle this myself—no need to involve Renn or the crew. I’ve done it all before.'"
+      ],
+      "turn": 10,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_4",
+      "name": "The Tech-Kite Rivalry",
+      "desc": "In the quarterfinals, a rival uses a new tech-kite system that outpaces Mira’s traditional design; she’s stunned and blames outdated traditions.",
+      "story": [
+        "Mira watches in quiet disbelief as a rival pilot uses a sleek, digital-kite system that responds to wind shifts in real time, gliding smoothly through the course.",
+        "She compares the system to 'a well-lit library full of outdated books' and expresses frustration at the lack of innovation in the competition.",
+        "During her post-race interview, she admits, 'I thought tradition was strength—now I’m not so sure.'"
+      ],
+      "turn": 13,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_2",
+      "name": "The Injury and the Shift",
+      "desc": "A mid-season injury to her flight gloves forces her to rest; she delays recovery, insisting she’ll 'just manage' without them.",
+      "story": [
+        "During a sudden gust in the second heat, Mira’s flight gloves are torn, leaving her hands raw and unable to grip the control ropes effectively.",
+        "Instead of resting, she continues to train with one glove, using her arms to stabilize the kite, calling the injury 'a minor setback, not a disruption'.",
+        "As the week passes, her arms grow stiff, and her movements become less fluid—yet she refuses to accept help, insisting, 'I’ll just manage.'",
+        "By the time the injury is fully assessed, she’s beginning to feel the strain of her own stubbornness."
+      ],
+      "turn": 18,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "vision",
+        "threshold": 51,
+        "fatal_on_fail": true,
+        "secondary": [
+          {
+            "stat_id": "adaptability",
+            "op": ">=",
+            "value": 33
+          },
+          {
+            "stat_id": "trust",
+            "op": ">=",
+            "value": 19
+          },
+          {
+            "stat_id": "resilience",
+            "op": ">=",
+            "value": 8
+          }
+        ],
+        "pass_desc": "Mira recognizes the broader implications of her injury, adjusting her training and integrating team support to ensure a strong recovery and performance.",
+        "fail_desc": "Mira fails to see the long-term consequences of her injury, continuing to manage without proper support and ultimately impacting her final race readiness.",
+        "pass_delta": {
+          "vision": 7,
+          "resilience": 3
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_5",
+      "name": "The Financial Strain",
+      "desc": "The dock’s financial crisis deepens, with creditors threatening to seize the family’s storage sheds—Mira realizes her win isn’t just about pride, but survival.",
+      "story": [
+        "Creditors begin to issue formal notices, citing unpaid dock fees and storage charges, with threats to seize the family’s sheds and equipment.",
+        "Mira attends a financial meeting with Renn and the harbor team, listening to the numbers and timelines with growing concern.",
+        "She realizes that her victory isn’t just a personal triumph—it’s a lifeline for her family, and the cup prize money now carries real weight."
+      ],
+      "turn": 22,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_6",
+      "name": "The First Ask for Help",
+      "desc": "Mira reluctantly asks the team to help design a hybrid kite, blending tradition with innovation—her first real act of trust in the competition.",
+      "story": [
+        "After weeks of resistance, Mira attends a team meeting where the hybrid kite concept is introduced—offered as a way to combine the strengths of both traditional and tech-kite systems.",
+        "She listens carefully, then hesitates before saying, 'I suppose I could try something new… if it doesn’t break the tradition.'",
+        "Finally, she signs off on the design, making a quiet, sincere request to 'work alongside the team on the final adjustments—just this once.'"
+      ],
+      "turn": 25,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_3",
+      "name": "The Final Push",
+      "desc": "In the final race, facing a fierce headwind and a broken spar, Mira calls on Renn and the crew for a shared strategy, embodying both loyalty and teamwork.",
+      "story": [
+        "The final race begins with a sudden headwind that challenges every pilot, and Mira’s spar snaps under the strain during the opening stretch.",
+        "Instead of retreating, she gathers Renn and the crew for a brief strategy meeting, drawing on their insights to adjust the kite’s angle and deployment.",
+        "With the team’s help, she executes a precise, adaptive flight pattern that allows her to maintain control and finish in strong position.",
+        "As the race concludes, she looks out at the crowd and says, 'I didn’t do it all alone. This win… is shared.'"
+      ],
+      "turn": 27,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "vision",
+        "threshold": 58,
+        "fatal_on_fail": true,
+        "secondary": [
+          {
+            "stat_id": "adaptability",
+            "op": ">=",
+            "value": 56
+          },
+          {
+            "stat_id": "trust",
+            "op": ">=",
+            "value": 41
+          },
+          {
+            "stat_id": "resilience",
+            "op": ">=",
+            "value": 33
+          }
+        ],
+        "pass_desc": "Mira demonstrates a clear, forward-looking perspective, integrating team input and adapting under pressure to secure a decisive victory that honors both tradition and collaboration.",
+        "fail_desc": "Mira fails to see beyond immediate challenges, relying solely on her own instincts and ultimately finishing just behind the podium, falling short of a decisive win.",
+        "pass_delta": {
+          "vision": 10,
+          "adaptability": 8
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "random_01",
+      "name": "The Kite Whispers at Dusk",
+      "desc": "Mira’s rebuilt kite begins to hum and shift in the wind during evening training, as if responding to her presence.",
+      "story": [
+        "As Mira practices at the dock under a fading sun, the kite’s traditional wooden frame emits a soft, rhythmic hum that matches the rhythm of her breath.",
+        "She initially dismisses it as wind through the sails, but when the hum intensifies and the kite subtly tilts, she realizes it’s not just reacting—it’s adapting to her movements."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "adaptability": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_02",
+      "name": "The Captain’s Parrot Falls in Love",
+      "desc": "The harbor captain’s parrot, who has been chirping about Mira’s independence, suddenly begins to sing a duet with her during a race review.",
+      "story": [
+        "During a post-race meeting, the parrot leaps from its perch and begins to sing a melody that Mira recognizes from her childhood at the dock.",
+        "It then turns to her, tilts its head, and begins to sing a second, harmonized verse—clearly composing something new, as if inspired by her presence."
+      ],
+      "turn": null,
+      "chance": 0.25,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "trust": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_03",
+      "name": "The Rain-Carved Map of Veyra",
+      "desc": "While repairing the kite, Mira discovers an old, water-etched map beneath the dock’s foundation that shows a hidden path to a forgotten race course.",
+      "story": [
+        "While sealing a leak in the kite’s spar, Mira finds a layer of damp clay beneath the dock floor, revealing a water-worn map drawn in ancient Veyran script.",
+        "The map traces a route through the eastern channels that Mira has never seen—suggesting a hidden course that could offer a fresh strategy in the finals."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "vision": 4
+      },
+      "cg": null
+    },
+    {
+      "id": "random_04",
+      "name": "The Flight Gloves Awaken to Memory",
+      "desc": "Mira’s grease-stained gloves begin to glow faintly during races, and when touched, reveal images of past races she never remembers.",
+      "story": [
+        "During a semifinal race, as the wind builds, the gloves emit a soft blue light that pulses in time with her steps.",
+        "When she lifts one glove, a vision of her first race—her brother Renn cheering from the stands—floods her mind, even though she doesn’t recall it."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "resilience": 5
+      },
+      "cg": null
+    },
+    {
+      "id": "random_05",
+      "name": "The Storm That Carried the Sails",
+      "desc": "A sudden gale sweeps through the city, lifting the sails of nearby boats and embedding them in the dock’s wooden planks.",
+      "story": [
+        "On the day before the semifinals, a violent storm rips through the harbor, tearing sails from ships and embedding them into the dock’s structure.",
+        "Mira walks through the wreckage and sees a sail with a patch of green thread—her own scarf’s color—tied to a spar, as if the storm had carried it to her."
+      ],
+      "turn": null,
+      "chance": 0.23,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "adaptability": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_06",
+      "name": "The Silent Offer at the Market",
+      "desc": "A vendor at the market offers Mira a free supply of kite wax, but only after she agrees to return the next day with a specific question.",
+      "story": [
+        "At the weekly market, a vendor hands Mira a small jar of golden wax, saying, 'This will keep your kite strong—but only if you ask something specific about the wind.'",
+        "Mira, used to receiving help without exchange, hesitates, then finally asks, 'How does one measure a wind that changes every hour?'—a question she hadn’t thought to ask."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "trust": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_07",
+      "name": "The Renn-Whispered Strategy",
+      "desc": "While Mira is preoccupied with her kite, Renn quietly writes a strategy on a scrap of parchment and places it under her seat during the final heat.",
+      "story": [
+        "During the final race, Renn approaches Mira and says nothing, instead placing a folded parchment under her flight gloves.",
+        "When she opens it, the strategy outlines a precise timing sequence for wind shifts—something she hadn’t discussed, but clearly knew would help her navigate the headwind."
+      ],
+      "turn": null,
+      "chance": 0.25,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "vision": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_08",
+      "name": "The Broken Clock That Ticks with Mira",
+      "desc": "A clock in the dock’s workshop stops during a race and begins to tick in sync with Mira’s breathing patterns.",
+      "story": [
+        "During a recovery session, the dock’s central clock halts abruptly, then starts again, with each tick aligning perfectly with the rhythm of Mira’s breath.",
+        "When she pauses to adjust her gloves, the clock slows; when she moves, it accelerates—suggesting a subtle, personal connection between her presence and the machine."
+      ],
+      "turn": null,
+      "chance": 0.24,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "resilience": 4
+      },
+      "cg": null
+    },
+    {
+      "id": "random_09",
+      "name": "The Shared Scarf Moment",
+      "desc": "During a rainstorm, Mira shares her red scarf with a crew member who has been ill, and the scarf becomes a symbol of unity during the final race.",
+      "story": [
+        "While the dock is flooded, Mira unrolls her red scarf and wraps it around a young crew member who is struggling with a fever.",
+        "Later, during the final race, the scarf is held aloft by the crew as a banner of shared effort—Mira, initially reluctant, becomes the focal point of the team’s spirit."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "trust": 4
+      },
+      "cg": null
+    },
+    {
+      "id": "random_10",
+      "name": "The Night the Kite Sank into the Water",
+      "desc": "During a storm, Mira’s kite is pulled into the harbor and sinks, only to rise again moments later, fully inflated and repaired by the team.",
+      "story": [
+        "As the storm intensifies, Mira’s kite is caught in the current and dragged into the harbor, where it sinks beneath the waves.",
+        "When the wind calms, the team discovers the kite has re-emerged, gently floating, its fabric now slightly expanded and reinforced—like it had been breathing underwater."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "adaptability": 5
+      },
+      "cg": null
+    }
+  ]
+}

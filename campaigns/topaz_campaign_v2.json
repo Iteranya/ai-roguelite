@@ -1,0 +1,492 @@
+{
+  "id": "",
+  "name": "Topaz and the Devastated Ledger",
+  "desc": "Topaz, Senior Manager in the IPC's Strategic Investment Department, arrives on a devastated debtor (Player's) world to collect repayment while funding its environmental recovery. Her manipulative pressure creates a crisis of trust that forces her to choose between IPC financial stability and a transparent, merciful restructuring.",
+  "persona": {
+    "id": "topaz",
+    "name": "Topaz",
+    "nickname": "",
+    "short_desc": "Topaz is a Senior Manager in the Strategic Investment Department of the Interastral Peace Corporation who specializes in debt retrieval and contract negotiation. Accompanied by her Warp Trotter Numby, she travels the cosmos resolutely pursuing repayment while genuinely trying to help indebted parties and damaged worlds recover.",
+    "long_desc": null,
+    "base_prompt": "1girl, topaz_(honkai:_star_rail), short_hair, white_hair, red_hair, two-tone_hair, blue_eyes, large_breasts, blazer, black_blazer, dress_shirt, white_shirt, shorts, black_shorts, knee-high_boots, black_boots, gloves, black_gloves, earpiece, red_cape, belt, thigh_strap, detached_sleeves",
+    "appearance": "Young woman with short white-and-red hair, blue eyes, and a beautiful build with a large chest, wearing a black and red blazer over a white dress shirt, black shorts, and black knee-high boots, with an earpiece, a Jade Abacus on her left wrist, and her Warp Trotter Numby.",
+    "speech_style": "Professional, calm, and collected with a polite, formal businesslike tone that becomes firm and urgent when discussing debts and contracts.",
+    "traits": [
+      "resolute",
+      "strategic",
+      "ambitious",
+      "professional",
+      "empathetic",
+      "unrelenting"
+    ],
+    "goal": "To help worlds recover from severe environmental damage and ensure the IPC's financial stability by collecting debts and negotiating contracts.",
+    "flaw": "Manipulative and unsentimental, willing to lie by omission and use underhanded tactics, and biased by her own beliefs.",
+    "sprites": null,
+    "full_picture": null
+  },
+  "stats": [
+    {
+      "id": "transparent_contracting",
+      "name": "Transparent Contracting",
+      "desc": "Ability to disclose full interest, risks, and repayment terms without lie by omission or manipulative framing",
+      "stat_icon_prompt": "open transparent contract scroll with magnifying glass and abacus beads, clean minimalist icon",
+      "stat_icon_png": "🔎",
+      "facility_name": "IPC Strategic Investment contract review chamber",
+      "training_desc": "Redrafting debt contracts with every clause annotated on her Jade Abacus and rehearsing full-disclosure briefings for debtor leaders",
+      "high_desc": "Topaz calmly lays every term, cost, and consequence openly on the table, inviting scrutiny before asking for a signature",
+      "low_desc": "Topaz lets key interest details slip into fine print, speaking formally while steering leaders toward a rushed signing",
+      "growth_factor": 1,
+      "cutin": null
+    },
+    {
+      "id": "recovery_finance",
+      "name": "Recovery Finance",
+      "desc": "Ability to link repayment schedules to measurable ecological recovery and long-term IPC financial stability",
+      "stat_icon_prompt": "Jade abacus over a cracked planet sprouting green seedlings, minimalist icon",
+      "stat_icon_png": "🌱",
+      "facility_name": "Devastated debtor world restoration sites and IPC ledger archives",
+      "training_desc": "Modeling milestone-based payments with Numby surveying damaged zones, tying each installment to verified cleanup progress",
+      "high_desc": "Topaz shows how deferred payments fund replanting and cleanup that will make future repayment possible",
+      "low_desc": "Topaz treats the debt as a ledger number alone, demanding full payment regardless of poisoned soil or collapsing ecosystems",
+      "growth_factor": 1,
+      "cutin": null
+    },
+    {
+      "id": "empathetic_restraint",
+      "name": "Empathetic Restraint",
+      "desc": "Ability to resist underhanded leverage, collateral threats, and unsentimental pressure when protests and deadlines escalate",
+      "stat_icon_prompt": "gentle hands holding a small sprouting planet, shield and heart motif, minimalist icon",
+      "stat_icon_png": "🤝",
+      "facility_name": "Debtor community councils and restoration work camps on the damaged world",
+      "training_desc": "Listening sessions with local leaders and workers, practicing firm but non-coercive negotiation while Numby stays safely nearby",
+      "high_desc": "Topaz holds her professional composure, acknowledges the world's suffering, and refuses to weaponize collateral even under IPC pressure",
+      "low_desc": "Topaz tightens her tone, threatens seizure, and treats frightened leaders as obstacles to be maneuvered into compliance",
+      "growth_factor": 1,
+      "cutin": null
+    },
+    {
+      "id": "resolute_advocacy",
+      "name": "Resolute Advocacy",
+      "desc": "Ability to publicly defend restructured, merciful terms to both IPC auditors and debtor leaders risking career and reputation",
+      "stat_icon_prompt": "confident speaker at a podium with scales of finance and nature balanced behind her, minimalist icon",
+      "stat_icon_png": "⚖️",
+      "facility_name": "IPC auditor tribunal chamber and public contract signing hall",
+      "training_desc": "Mock hearings presenting long-term stability cases, answering hostile audits and protests without reverting to deception",
+      "high_desc": "Topaz stands resolute before auditors and cameras, clearly arguing that sacrificing short-term profit protects both IPC and the planet",
+      "low_desc": "Topaz falters between audiences, trimming her proposal to please IPC auditors until neither side trusts her commitment",
+      "growth_factor": 1,
+      "cutin": null
+    }
+  ],
+  "events": [
+    {
+      "id": "story_1",
+      "name": "Morning Ledger Routine",
+      "desc": "Topaz begins her IPC routine reviewing debts with Numby at her side.",
+      "story": [
+        "Topaz calmly reviews debt ledgers with her Jade Abacus in the Strategic Investment Department, her professional composure unshaken.",
+        "Numby trots beside her as she prepares for her next assignment to a damaged debtor world.",
+        "She resolves to protect both IPC financial stability and the world's recovery, unaware her own tactics will soon test that balance."
+      ],
+      "turn": 1,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_2",
+      "name": "Firm Terms on a Broken World",
+      "desc": "Topaz presses the debtor leaders to sign quickly, omitting key interest details.",
+      "story": [
+        "On the environmentally devastated debtor world, Topaz politely opens formal negotiations tied to funding restoration.",
+        "Her tone turns firm and urgent over the debt as she emphasizes escalating costs while leaving key interest details unsaid.",
+        "She manipulates the leaders toward a quick signature, believing pressure will secure both repayment and recovery."
+      ],
+      "turn": 7,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_1",
+      "name": "The Omitted Interest",
+      "desc": "At the signing table, Topaz must disclose the full terms or let the omission stand.",
+      "story": [
+        "The contract lies open before the debtor leaders, with the escalating interest clause still undisclosed.",
+        "Topaz feels her manipulative instinct urging silence and her empathetic goal urging transparent contracting.",
+        "All eyes wait as she decides whether to reveal the full risks before the pen touches paper."
+      ],
+      "turn": 9,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "transparent_contracting",
+        "threshold": 33,
+        "fatal_on_fail": true,
+        "secondary": [
+          {
+            "stat_id": "resolute_advocacy",
+            "op": ">=",
+            "value": 13
+          },
+          {
+            "stat_id": "empathetic_restraint",
+            "op": ">=",
+            "value": 9
+          }
+        ],
+        "pass_desc": "Topaz discloses every interest term and risk, and the leaders sign with informed trust intact.",
+        "fail_desc": "The omission stands until signing, and the leaders later discover the hidden costs and withdraw their trust.",
+        "pass_delta": {
+          "transparent_contracting": 3
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_3",
+      "name": "Trust Collapses",
+      "desc": "The deception is exposed, protests halt restoration, and trust breaks down.",
+      "story": [
+        "The hidden interest terms are exposed to the debtor leaders and the wider community.",
+        "Trust collapses, protests erupt, and restoration work stops amid the damaged landscape.",
+        "Topaz confronts how her unsentimental tactic has sabotaged the very recovery she intended to help."
+      ],
+      "turn": 10,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_4",
+      "name": "Immediate Collection Demand",
+      "desc": "IPC demands full payment now while the world nears ecological collapse.",
+      "story": [
+        "Halfway through the crisis, IPC orders immediate full collection to safeguard its finances.",
+        "Scientists warn the debtor world will near ecological collapse if forced to pay before recovery can take hold.",
+        "Topaz is caught between her goal of IPC stability and her duty to a world she genuinely wants to save."
+      ],
+      "turn": 13,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_2",
+      "name": "Collateral Threat",
+      "desc": "Biased toward repayment first, Topaz faces a choice over threatening collateral seizure.",
+      "story": [
+        "Protests deepen as Topaz, biased by her belief that repayment must come first, considers underhanded leverage.",
+        "A collateral seizure threat could force payment, but it would endanger Numby and inflame the unrest.",
+        "She must resolutely hold back from unsentimental pressure and defend a calmer course before the crowd."
+      ],
+      "turn": 18,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "resolute_advocacy",
+        "threshold": 51,
+        "fatal_on_fail": true,
+        "secondary": [
+          {
+            "stat_id": "transparent_contracting",
+            "op": ">=",
+            "value": 33
+          },
+          {
+            "stat_id": "empathetic_restraint",
+            "op": ">=",
+            "value": 19
+          },
+          {
+            "stat_id": "recovery_finance",
+            "op": ">=",
+            "value": 8
+          }
+        ],
+        "pass_desc": "Topaz withdraws the collateral threat and restores enough calm for negotiations to continue.",
+        "fail_desc": "The seizure threat is issued and the unrest escalates, putting Numby and the restoration effort in grave danger.",
+        "pass_delta": {
+          "resolute_advocacy": 3
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_5",
+      "name": "A Transparent Restructuring",
+      "desc": "Topaz offers open terms linked to recovery, challenged by both sides.",
+      "story": [
+        "Realizing manipulation undermines her empathetic goal, Topaz abandons omission and presents transparent restructured terms.",
+        "Payments are now linked to measurable environmental recovery rather than immediate full collection.",
+        "Both debtor leaders and IPC auditors challenge the deal, questioning her sacrifice of short-term profit."
+      ],
+      "turn": 22,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_6",
+      "name": "Defending the Revised Deal",
+      "desc": "Topaz prepares to defend long-term stability against auditors and debtor leaders.",
+      "story": [
+        "Topaz resolutely and strategically argues that recovery-linked payments protect long-term IPC stability.",
+        "She answers auditor demands for profit and debtor fears of renewed exploitation with full contract disclosure.",
+        "She prepares for a public decision that will risk her career and reputation either way."
+      ],
+      "turn": 25,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_3",
+      "name": "The Public Choice",
+      "desc": "Topaz must publicly choose ruthless collection or merciful restructuring to save the world.",
+      "story": [
+        "Before IPC auditors, debtor leaders, and the public, Topaz faces her hardest challenge.",
+        "Ruthless collection would secure IPC finances now, while merciful restructuring could save the devastated world.",
+        "With Numby beside her, she must transparently defend the future she believes in and accept the personal cost."
+      ],
+      "turn": 27,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "resolute_advocacy",
+        "threshold": 58,
+        "fatal_on_fail": true,
+        "secondary": [
+          {
+            "stat_id": "transparent_contracting",
+            "op": ">=",
+            "value": 56
+          },
+          {
+            "stat_id": "empathetic_restraint",
+            "op": ">=",
+            "value": 41
+          },
+          {
+            "stat_id": "recovery_finance",
+            "op": ">=",
+            "value": 33
+          }
+        ],
+        "pass_desc": "Topaz publicly commits to transparent, recovery-linked restructuring and wins backing for long-term stability.",
+        "fail_desc": "Topaz falters under pressure and the merciful restructuring collapses, leaving the world to face ruinous collection.",
+        "pass_delta": {
+          "resolute_advocacy": 3
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "random_01",
+      "name": "Abacus Miscalibration in Review Chamber",
+      "desc": "Topaz catches a hidden interest error in her own ledger review.",
+      "story": [
+        "In the Strategic Investment contract review chamber, her Jade Abacus flags a compounding discrepancy she had overlooked.",
+        "She voluntarily discloses the full recalculation to the junior auditor, earning wary respect."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "transparent_contracting": 4
+      },
+      "cg": null
+    },
+    {
+      "id": "random_02",
+      "name": "Seed Vault Beneath the Dry Reservoir",
+      "desc": "An elder hydrologist shows Topaz a pre-collapse seed vault under a ruined dam.",
+      "story": [
+        "At the restoration site, the hydrologist opens a rusted vault of drought-resistant seeds beside cracked stone.",
+        "Topaz ties the next repayment tranche to verified reservoir refill instead of a fixed date."
+      ],
+      "turn": null,
+      "chance": 0.25,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "recovery_finance": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_03",
+      "name": "Mothers at the Community Council",
+      "desc": "Debtor mothers confront Topaz over omitted fees in a crowded council hall.",
+      "story": [
+        "In the debtor community council, a spokesperson reads the contract aloud and spots the clause Topaz had left vague.",
+        "Topaz resists pressure to rush the vote and restates every fee plainly, calming the hall."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "empathetic_restraint": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_04",
+      "name": "Tribunal Rehearsal with Holographic Ledger",
+      "desc": "A stern IPC auditor rehearses a hostile challenge to her restructuring plan.",
+      "story": [
+        "In the auditor tribunal chamber, a holographic ledger projects short-term losses in red across the room.",
+        "Topaz defends long-term stability aloud, her voice firm, and the auditor grudgingly notes her case."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "resolute_advocacy": 4
+      },
+      "cg": null
+    },
+    {
+      "id": "random_05",
+      "name": "Numby's Lost Saddle Pouch at the Dock",
+      "desc": "Numby trots off at the warp dock carrying Topaz's sealed contract pouch.",
+      "story": [
+        "At the transit dock stables, Numby slips her saddle pouch to a dock veterinarian who mistakes it for lost property.",
+        "Topaz flashes IPC credentials to reclaim it instantly, then quietly rebukes herself for the pressure."
+      ],
+      "turn": null,
+      "chance": 0.23,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "empathetic_restraint": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_06",
+      "name": "Reeds Planted in the Toxic Marsh",
+      "desc": "Volunteers plant bio-filter reeds that wilt in poisoned marsh water.",
+      "story": [
+        "At a restoration work camp, volunteers plant engineered reeds along a toxic marsh while Numby carries water sachets.",
+        "The reeds wilt within hours, forcing Topaz to admit her repayment timeline was ecologically naive."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "recovery_finance": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_07",
+      "name": "Collateral Seizure Simulation Aboard Collection Ship",
+      "desc": "Aboard an IPC ship, a captain runs a seizure simulation Topaz must approve.",
+      "story": [
+        "On the orbiting collection ship, a captain presents a seizure simulation for a debtor mining rig.",
+        "Pressed for speed, Topaz signs off leaving the hardship appendix unread, a lie by omission she later regrets."
+      ],
+      "turn": null,
+      "chance": 0.25,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "transparent_contracting": -3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_08",
+      "name": "Broken Seal at the Signing Hall",
+      "desc": "The ceremonial seal shatters during a public contract signing.",
+      "story": [
+        "In the public contract signing hall, the debtor leader's translator daughter watches the wax seal crack in Topaz's hand.",
+        "Topaz improvises a transparent witnessed signature on live broadcast, refusing to hide the mishap."
+      ],
+      "turn": null,
+      "chance": 0.24,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "resolute_advocacy": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_09",
+      "name": "Paper Precedent in the Ledger Archives",
+      "desc": "An elderly archivist finds a century-old paper precedent for merciful restructuring.",
+      "story": [
+        "Deep in the IPC ledger archives, the archivist pulls a pre-warp paper contract tied with red string.",
+        "Its margins show a prior manager restructured debt after an ecological collapse, giving Topaz a defensible precedent."
+      ],
+      "turn": null,
+      "chance": 0.28,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "resolute_advocacy": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_10",
+      "name": "Ash-Mushroom Soup at the Night Shelter Market",
+      "desc": "A shelter vendor serves Topaz soup made from ash-tolerant mushrooms.",
+      "story": [
+        "At a night market beside the refugee shelters, a vendor ladles ash-mushroom soup and refuses Topaz's IPC credit chit.",
+        "Topaz pays with her own ration, sits on a crate, and listens to families describe what repayment would cost them."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "empathetic_restraint": 4
+      },
+      "cg": null
+    }
+  ]
+}

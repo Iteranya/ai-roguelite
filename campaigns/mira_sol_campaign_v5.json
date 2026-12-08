@@ -1,0 +1,623 @@
+{
+  "id": "",
+  "name": "Halcyon Cup: Mira's Debt",
+  "desc": "Mira Sol, a banned kite-racer from Veyra's dockyards, must rebuild her father's discarded kite and navigate league bans, debt collectors, and her own stubborn refusal of charity to compete in the Halcyon Cup, the only path to clearing her family's legacy. Her dry humor and fierce loyalty shape every risk she takes.",
+  "persona": {
+    "id": "mira_sol",
+    "name": "Mira Sol",
+    "nickname": "",
+    "short_desc": "Mira Sol, a 23-year-old former kite-racer from Veyra, secretly rebuilds her racing kite to win the Halcyon Cup and clear her family's debts. Despite being banned from the league and her stubborn refusal to accept help.",
+    "long_desc": null,
+    "base_prompt": "silver_hair, green_eyes, grease_stained_gloves, red_scarf",
+    "appearance": "silver braid, green eyes, grease-stained flight gloves, patched red scarf",
+    "speech_style": "short flat sentences, sarcastic asides, calls everyone \"captain\" when annoyed",
+    "traits": [
+      "stubborn",
+      "dry-humored",
+      "fiercely loyal"
+    ],
+    "goal": "clear her family's dock debts",
+    "flaw": "treats charity like poison",
+    "sprites": null,
+    "full_picture": null
+  },
+  "stats": [
+    {
+      "id": "aerial_precision",
+      "name": "Aerial Precision",
+      "desc": "Mastery of kite piloting through Veyra's unpredictable dockyard winds and tight race courses, essential for navigating the Halcyon Cup circuit despite her league ban.",
+      "stat_icon_prompt": "\"A kite slicing through a stormy sky above Veyra's docks, trailing silver ribbons, wind lines glowing around it.\"",
+      "stat_icon_png": "✈️",
+      "facility_name": "Cliffside launch bluffs above the docks; indoor wind-simulation tunnels in the shipyard.",
+      "training_desc": "Midnight solo flights with weighted lines; responding to sudden gust shifts using only muscle memory and instinct.",
+      "high_desc": "\"She guides her kite through a canyon of masts with centimeter precision, every tug of the line translating into elegant, fearless motion.\"",
+      "low_desc": "\"The kite spirals out of control; she frantically adjusts lines, overcorrects, and nearly crashes into the water, her confidence rattling with each wobble.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "scavenging_ingenuity",
+      "name": "Scavenger's Ingenuity",
+      "desc": "Her ability to source, repair, and reengineer discarded kite parts into high-performance racers, turning league bans and financial ruin into opportunities for innovation.",
+      "stat_icon_prompt": "\"A dimly lit workshop table covered in broken kite spars, colorful fabric scraps, and half-assembled frames, with tools scattered about.\"",
+      "stat_icon_png": "🛠️",
+      "facility_name": "The Sol family's cluttered warehouse workshop; Veyra's lower-dock junkyards.",
+      "training_desc": "Hours bending salvaged spars over open flames; testing sail tension with makeshift weights; iterating designs from broken kite corpses.",
+      "high_desc": "\"From a pile of scrap, she coaxes a kite that sings in the wind, each reclaimed part humming with renewed purpose, flight becoming possible against all odds.\"",
+      "low_desc": "\"A test flight ends in tangled lines and a crashing sail; she stares at the wreckage, frustrated, realizing some gaps in her knowledge are too wide to bridge alone.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "stoic_resolve",
+      "name": "Stoic Resolve",
+      "desc": "Her mental endurance against debt pressure, prideful refusal of aid, and the internal battle to accept help without betraying her family's independence.",
+      "stat_icon_prompt": "\"A lone figure in a patched red scarf standing before a bulletin board of overdue notices, jaw set, sunlight casting long shadows, an aura of stubborn isolation.\"",
+      "stat_icon_png": "🛡️",
+      "facility_name": "The Sol family's warehouse office, strewn with overdue notices; the quiet of night docks.",
+      "training_desc": "Enduring solitary ledger-review sessions; practicing calm responses to charity offers; resisting emotional manipulation from debt enforcers.",
+      "high_desc": "\"She meets a debt collector’s glare with a flat, sarcastic quip, her posture unwavering, the weight of her family's name fueling a steely calm rather than panic.\"",
+      "low_desc": "\"A neighbor’s anonymous care package triggers a violent recoil; she turns it away, jaw tight, eyes scanning the debt notices, pride warping her features into cold resentment.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "competitive_grit",
+      "name": "Competitive Grit",
+      "desc": "Her stamina and focus during high-stakes aerial competitions, especially when facing league bans, equipment faults, and the knowledge that a crash means permanent exile for her family.",
+      "stat_icon_prompt": "\"Mira in flight goggles, kite trailing light smoke, soaring over a packed stadium with tense spectators below, the sky a mix of thunder and determination.\"",
+      "stat_icon_png": "🏁",
+      "facility_name": "The Halcyon Cup circuit; underground time-trial tracks with razor-thin margins.",
+      "training_desc": "Simulated race-day stress drills; flying with known faults to build tolerance; sprint courses with diminishing safety margins under observer scrutiny.",
+      "high_desc": "\"She launches into the Cup sky, every muscle tuned, the crowd's roar fading as she focuses solely on the kite's rhythm, each gust a familiar partner in a deadly dance.\"",
+      "low_desc": "\"Her hands shake on the control lines as the kite sputters; panic spikes, thoughts spiral to her family's ruin, and she nearly crashes before the race even truly begins.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    }
+  ],
+  "events": [
+    {
+      "id": "story_1",
+      "name": "Dockyard Dawn",
+      "desc": "Mira tinkers with a broken kite while ignoring a neighbor's offer of free parts.",
+      "story": [
+        "Mira patrols the docks, mindful of her family's overdue notices, and refuses a neighbor's charity, insisting she can fix things herself.",
+        "She salvages scrap wood and frayed rope from a discarded kite, dreaming of the Halcyon Cup despite her banned status."
+      ],
+      "turn": 1,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_2",
+      "name": "Secret Salvage",
+      "desc": "Mira secretly begins rebuilding her father's kite in the warehouse.",
+      "story": [
+        "Driven by the need to clear her family's dock debts, Mira covertly gathers parts from the junkyard, rebuilding her late father's racing kite under cover of night.",
+        "She enters an underground time-trial, testing the kite's speed while keeping her league ban a secret."
+      ],
+      "turn": 4,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_1",
+      "name": "Public Demo Malfunction",
+      "desc": "Mira's kite fails during a public exhibition, testing her aerial precision.",
+      "story": null,
+      "turn": 9,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "aerial_precision",
+        "threshold": 45,
+        "fatal_on_fail": true,
+        "pass_desc": "Mira's skilled piloting stabilizes the kite, earning respect and securing a crucial sponsorship opportunity.",
+        "fail_desc": "The kite crashes spectacularly; the debt collector seizes another part, raising the stakes and tightening her family's burden.",
+        "pass_delta": {
+          "aerial_precision": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_3",
+      "name": "Slum Tech",
+      "desc": "Mira scavenges forbidden tech from the slums to upgrade her kite.",
+      "story": [
+        "Mira ventures into the lower-dock slums, sourcing forbidden tech to enhance her kite's performance, relying on her scavenging ingenuity.",
+        "Her sarcastic jabs and 'captain' remarks alienate the locals, but she secures a rare component anyway."
+      ],
+      "turn": 11,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_4",
+      "name": "Debt Prize Dilemma",
+      "desc": "Mira learns the cup's prize cancels her debt, conflicting with her no-charity creed.",
+      "story": [
+        "Mira discovers that the Halcyon Cup's prize directly clears her family's dock debts, presenting a moral conflict with her stubborn refusal of charity.",
+        "She considers sabotaging her own entry to avoid accepting the prize, fearing it would betray her family's independence."
+      ],
+      "turn": 13,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_2",
+      "name": "League Inspector Confrontation",
+      "desc": "A league inspector challenges Mira's kite registration, testing her competitive grit.",
+      "story": null,
+      "turn": 18,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "competitive_grit",
+        "threshold": 45,
+        "fatal_on_fail": true,
+        "pass_desc": "Mira stands firm against the inspector's threats, asserting her family's loyalty; the inspector relents, granting her extra practice time.",
+        "fail_desc": "Mira's defiance leads to a permanent ban threat; she's forced to abandon practice, losing valuable preparation time before the cup.",
+        "pass_delta": {
+          "competitive_grit": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_5",
+      "name": "Anonymous Sail",
+      "desc": "Mira accepts an anonymously donated sail, sparking a confrontation.",
+      "story": [
+        "Mira's pride fractures under pressure; she accepts a single, anonymously donated sail to keep her kite airborne.",
+        "The debt syndicate confronts her over the gesture, leading to a violent altercation that endangers her family."
+      ],
+      "turn": 20,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_6",
+      "name": "Forced Alliance",
+      "desc": "Mira partners with a retired racer to finish the kite.",
+      "story": [
+        "With her kite grounded and pride shattered, Mira reluctantly allies with a retired racer who respects her skill, working covertly to modify the kite under cover of night.",
+        "The retired racer's experience complements her scavenging ingenuity, giving her a fighting chance at the cup."
+      ],
+      "turn": 25,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_3",
+      "name": "Cup Qualifying Gate",
+      "desc": "Mira faces a final precision test before the Halcyon Cup race.",
+      "story": null,
+      "turn": 27,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "scavenging_ingenuity",
+        "threshold": 45,
+        "fatal_on_fail": true,
+        "pass_desc": "Mira's ingenious repairs and jury-rigged components pass inspection, her kite cleared for the cup race.",
+        "fail_desc": "A final inspection reveals a makeshift flaw; the kite is grounded, forcing Mira to rely on luck and desperation during the race.",
+        "pass_delta": {
+          "scavenging_ingenuity": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "random_01",
+      "name": "Driftwood Kite",
+      "desc": "A waterlogged kite debris floats near the lower docks.",
+      "story": [
+        "Mira spots the tattered kite snagged on a mooring line at dawn.",
+        "She carefully unties it, recognizing her father's old racing pattern."
+      ],
+      "turn": null,
+      "chance": 0.13,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "scavenging_ingenuity": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_02",
+      "name": "Inspector's Ledger",
+      "desc": "A league inspector drops a sealed folder in the market.",
+      "story": [
+        "Mira finds the abandoned folder containing registration violations.",
+        "She debates turning it in or using it to her advantage."
+      ],
+      "turn": null,
+      "chance": 0.14,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "aerial_precision": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_03",
+      "name": "Anonymous Sail",
+      "desc": "A pristine sail appears on Mira's workshop bench overnight.",
+      "story": [
+        "Mira discovers the high-quality sail tucked beneath her workbench.",
+        "A note reads 'for the brave'; she suspects a trap but accepts it."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "competitive_grit": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_04",
+      "name": "Debt Collector's Offer",
+      "desc": "A hulking collector proposes a wager to cancel part of her debt.",
+      "story": [
+        "The collector offers Mira a dangerous time-trial race with stakes.",
+        "If she wins, debt reduced; if she loses, she forfeits a kite part."
+      ],
+      "turn": null,
+      "chance": 0.2,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "stoic_resolve": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_05",
+      "name": "Underground Time-Trial",
+      "desc": "Mira sneaks into a prohibited night flight track beyond the shipyards.",
+      "story": [
+        "Mira navigates the razor-thin courses, her kite straining against gusts.",
+        "She posts a surprising time, drawing unwanted attention."
+      ],
+      "turn": null,
+      "chance": 0.2,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "competitive_grit": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_06",
+      "name": "Skyward Malfunction",
+      "desc": "During a demo, Mira's kite suffers a sudden line snap high above the docks.",
+      "story": [
+        "Wind gusts catch the kite unpredictably, lines fraying rapidly.",
+        "Mira fights to regain control as the crowd watches below."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "aerial_precision": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_07",
+      "name": "Forbidden Tech Bargain",
+      "desc": "A slum merchant offers Mira restricted navigation chips in exchange for labor.",
+      "story": [
+        "Mira examines the illicit chips, recognizing their performance potential.",
+        "She weighs the risk of installation against league sanctions."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "scavenging_ingenuity": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_08",
+      "name": "Cliffside Bluff Lesson",
+      "desc": "An elderly racer teaches Mira unorthodox wind-reading techniques on the bluffs.",
+      "story": [
+        "The racer points out subtle wind patterns over the churning water below.",
+        "Mira practices the new stance, feeling her piloting intuition sharpen."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "aerial_precision": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_09",
+      "name": "Warehouse Fire Scare",
+      "desc": "A neighboring warehouse fire threatens to spread to Mira's part stash.",
+      "story": [
+        "Flames lick the adjacent dock structures, smoke choking the alley.",
+        "Mira scrambles to salvage what she can before the heat escalates."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "stoic_resolve": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_10",
+      "name": "League Auction Block",
+      "desc": "An unregistered kite is put up for auction at the league outpost.",
+      "story": [
+        "The auctioneer describes the kite's illicit modifications and high speed.",
+        "Mira bids cautiously, knowing exceeding her limit could expose her."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "competitive_grit": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_11",
+      "name": "Halcyon Cup Qualifier",
+      "desc": "Mira enters a public qualifier, facing league favorites and strict inspectors.",
+      "story": [
+        "Her kite, a patchwork of scavenged parts, passes initial inspection.",
+        "She outperforms a favored racer, inciting resentment among officials."
+      ],
+      "turn": null,
+      "chance": 0.24,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "aerial_precision": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_12",
+      "name": "Debt Syndicate Threat",
+      "desc": "A syndicate enforcer corners Mira, demanding she skip the Cup or face consequences.",
+      "story": [
+        "The enforcer warns that another race will trigger her family's permanent blacklisting.",
+        "Mira refuses, standing her ground despite the intimidation."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "stoic_resolve": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_13",
+      "name": "Anonymous Donation",
+      "desc": "A wrapped package containing a rare sail component arrives at Mira's workshop.",
+      "story": [
+        "Mira opens the package to find a meticulously crafted spar, no sender listed.",
+        "She recognizes the craftsmanship as belonging to a banned former racer."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "competitive_grit": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_14",
+      "name": "Rival's Taunt",
+      "desc": "A rival racer publicly mocks Mira's banned status during a briefing.",
+      "story": [
+        "The rival laughs, claiming Mira's kite will crash before the first turn.",
+        "Mira responds with a dry quip, sharpening her resolve for the upcoming race."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "stoic_resolve": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_15",
+      "name": "Wind Tunnel Test",
+      "desc": "Mira gains access to a private shipyard wind tunnel for kite tuning.",
+      "story": [
+        "Engineers adjust the tunnel flow while Mira fine-tunes her kite's balance.",
+        "The results reveal a subtle improvement in windward performance."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "aerial_precision": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_16",
+      "name": "League Ban Notice",
+      "desc": "A formal summons arrives, threatening a permanent ban if she races unregistered.",
+      "story": [
+        "Mira reads the summons, her jaw set against the league's authority.",
+        "She decides whether to comply or risk everything for the Cup."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "stoic_resolve": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_17",
+      "name": "Retired Racer Alliance",
+      "desc": "A retired, disgraced racer approaches Mira with a partnership proposal.",
+      "story": [
+        "The racer reveals he was banned under similar unfair terms, respecting her skill.",
+        "They agree to modify her kite under cover of night, risking exile together."
+      ],
+      "turn": null,
+      "chance": 0.23,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "scavenging_ingenuity": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_18",
+      "name": "Night Dock Sabotage",
+      "desc": "Unknown saboteurs cut lines on several kites in the overnight dock storage.",
+      "story": [
+        "Mira discovers her kite's lines cleanly severed among the wreckage.",
+        "She suspects the debt syndicate and prepares for a confrontation."
+      ],
+      "turn": null,
+      "chance": 0.14,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "stoic_resolve": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_19",
+      "name": "Prize Debt Clearance",
+      "desc": "The Halcyon Cup prize announcement reveals it directly cancels her family's debt.",
+      "story": [
+        "Mira learns the grand prize's worth matches her family's outstanding ledger exactly.",
+        "She faces a creed-shattering choice: accept sponsorship or maintain her 'no charity' vow."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "competitive_grit": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_20",
+      "name": "Inspector's Corner",
+      "desc": "A league inspector corners Mira on the docks, demanding kite registration papers.",
+      "story": [
+        "The inspector blocks her path, threatening permanent exile if she refuses to admit the kite is unregistered.",
+        "Mira stands firm, knowing a confession would end her campaign."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "stoic_resolve": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_21",
+      "name": "Final Launch",
+      "desc": "The Halcyon Cup begins, Mira launches her patchwork kite against league favorites.",
+      "story": [
+        "Mira's kite catches an unexpected gust, lines singing tight as she surges ahead.",
+        "She crosses the finish line first, the crowd roaring as her family's debt is officially cleared."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "aerial_precision": 2
+      },
+      "cg": null
+    }
+  ]
+}

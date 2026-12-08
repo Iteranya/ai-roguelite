@@ -1,14 +1,17 @@
 """Parse each pipeline step's simple format back into dataclasses.
 
-Steps 1-4 speak labeled lines / lists / blocks (easy for small models);
-step 5 speaks JSON, rebuilt with data._build().
+Steps 1-3 speak labeled lines / lists / blocks (easy for small models);
+steps 5-6 speak JSON, rebuilt with data._build(). Step 4 (the schedule)
+is deterministic code — see schedule.py.
 """
 
 import json
 import re
 
 from data import _build
-from models import Campaign, Emotion, Event, Outfit, Persona, Stat
+from models import Campaign, Condition, Emotion, Event, Outfit, Persona, Stat, StatCheck
+
+from .schedule import ScheduleSlot
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -120,7 +123,7 @@ def extract_stats(result: str) -> list[Stat]:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# STEP 5 — final JSON -> Campaign
+# STEP 5/6 — scheduled + random JSON -> Campaign/Event
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _extract_json(text: str) -> dict:
@@ -137,14 +140,85 @@ def _extract_json(text: str) -> dict:
     return json.loads(text[start:end])
 
 
-def extract_campaign(
+def _fallback_story(ev: Event, slot: ScheduleSlot,
+                    stats: list[Stat], persona: Persona) -> list[str]:
+    """Last-resort beats when the model omits story (gates especially).
+
+    Thin, but the narrator always has concrete material to work with.
+    """
+    names = {s.id: s.name for s in stats}
+    who = persona.name or "The character"
+    if slot.kind == "Gate":
+        req_ids = [slot.stat_id] + [sid for sid, _ in slot.secondaries]
+        req_names = ", ".join(names.get(sid, sid) for sid in req_ids)
+        return [
+            ev.desc or f"{ev.name} begins.",
+            f"The moment of truth: {who} is tested on {req_names}.",
+        ]
+    return [
+        ev.desc or f"{ev.name} unfolds.",
+        f"{who} faces this moment head-on.",
+    ]
+
+
+def extract_scheduled_campaign(
     result: str,
     persona: Persona,
     stats: list[Stat],
+    slots: list[ScheduleSlot],
 ) -> Campaign:
-    """Final JSON -> Campaign, with earlier steps' Persona/Stats attached."""
+    """Scheduled-events JSON -> Campaign.
+
+    Slot fields (id, turn, gate stat/threshold) are enforced here, so
+    balance decided by the scheduler survives whatever the LLM wrote.
+    """
     data = _extract_json(result)
-    events = [_build(Event, e) for e in data.get("events") or []]
+    raw = [_build(Event, e) for e in data.get("events") or []]
+    by_id = {e.id: e for e in raw if e.id}
+
+    events = []
+    for slot in slots:
+        if slot.kind == "Random":
+            continue
+        ev = by_id.get(slot.slot_id) or Event(id=slot.slot_id, name=slot.slot_id)
+        ev.id = slot.slot_id
+        ev.turn = slot.turn
+        ev.chance = None
+        ev.once = True
+        if slot.kind == "Gate":
+            if ev.check is None:
+                ev.check = StatCheck(
+                    stat_id=slot.stat_id,
+                    threshold=slot.threshold,
+                    fatal_on_fail=True,
+                )
+            else:
+                ev.check.stat_id = slot.stat_id
+                ev.check.threshold = slot.threshold
+                ev.check.fatal_on_fail = True
+            ev.check.secondary = [
+                Condition(stat_id=sid, op=">=", value=val)
+                for sid, val in slot.secondaries
+            ] or None
+        else:
+            ev.check = None
+
+        # Narrative completeness: gates especially must never ship
+        # with empty story/descriptions for the narrator to work from.
+        if not ev.story:
+            ev.story = _fallback_story(ev, slot, stats, persona)
+        if slot.kind == "Gate" and ev.check is not None:
+            primary_name = next(
+                (s.name for s in stats if s.id == ev.check.stat_id),
+                ev.check.stat_id,
+            )
+            if not (ev.check.pass_desc or "").strip():
+                ev.check.pass_desc = f"{primary_name} holds firm when it matters most."
+            if not (ev.check.fail_desc or "").strip():
+                ev.check.fail_desc = f"{primary_name} falters at the critical moment."
+
+        events.append(ev)
+
     return Campaign(
         name=data.get("name") or "",
         desc=data.get("desc") or "",
@@ -152,6 +226,44 @@ def extract_campaign(
         stats=stats,
         events=events,
     )
+
+
+def extract_random_events(result: str, slots: list[ScheduleSlot]) -> list[Event]:
+    """Random-pool JSON -> [Event], one per Random slot, fields pinned."""
+    data = _extract_json(result)
+    raw = [_build(Event, e) for e in data.get("events") or []]
+    by_id = {e.id: e for e in raw if e.id}
+
+    events = []
+    random_slots = [s for s in slots if s.kind == "Random"]
+
+    # Match by id first; unmatched slots fall back to order (the prompt
+    # asks for slot order), so drifted ids don't lose the content.
+    assigned: dict[int, Event] = {}
+    used: set[int] = set()
+    for i, slot in enumerate(random_slots):
+        ev = by_id.get(slot.slot_id)
+        if ev is not None and id(ev) not in used:
+            assigned[i] = ev
+            used.add(id(ev))
+    for i in range(len(random_slots)):
+        if i not in assigned:
+            for ev in raw:
+                if id(ev) not in used:
+                    assigned[i] = ev
+                    used.add(id(ev))
+                    break
+
+    for i, slot in enumerate(random_slots):
+        ev = assigned.get(i) or Event(id=slot.slot_id, name=slot.slot_id)
+        ev.id = slot.slot_id
+        ev.turn = None
+        ev.chance = slot.chance
+        ev.once = True
+        if ev.check is not None:
+            ev.check.fatal_on_fail = False  # random pool is never fatal
+        events.append(ev)
+    return events
 
 
 # ─────────────────────────────────────────────────────────────────────────────

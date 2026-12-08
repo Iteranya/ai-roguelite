@@ -1,0 +1,309 @@
+"""Local server for the HTML game: serves index.html (game),
+studio.html (campaign studio), /narrate, and campaign file APIs.
+
+The browser sends each finished game moment; this server builds the
+narration prompt (src/utils/textgen/trainer_prompts.py) and calls
+the LLM with the key kept server-side. Run:  python serve.py
+Then open http://127.0.0.1:8000  (studio: http://127.0.0.1:8000/studio)
+"""
+
+import argparse
+import asyncio
+import json
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+from data import _build
+from models import Event, Persona, Stat
+from utils.llm import OpenAICompatibleLLM
+from utils.textgen.narration_prompts import CheckOutcome, clean_narration
+from utils.textgen.trainer_prompts import (
+    TrainerContext,
+    event_scene_prompt,
+    gate_scene_prompt,
+    rest_scene_prompt,
+    training_scene_prompt,
+)
+
+ROOT = Path(__file__).resolve().parent
+INDEX = ROOT / "index.html"
+STUDIO = ROOT / "studio.html"
+CAMPAIGNS_DIR = ROOT / "campaigns"  # drop any campaign .json here
+
+
+def _load_key() -> str:
+    """OpenRouter/OpenAI key from env or a local .env (never the browser)."""
+    for var in ("OPENAI_API_KEY", "OPENROUTER_API_KEY"):
+        if os.environ.get(var):
+            return os.environ[var]
+    candidates = [
+        ROOT / ".env",
+        Path.home() / "AppData/Local/hermes/profiles/nexus/.env",
+        Path.home() / ".hermes/.env",
+    ]
+    for path in candidates:
+        if path.exists():
+            for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                for var in ("OPENAI_API_KEY", "OPENROUTER_API_KEY"):
+                    if line.startswith(var + "="):
+                        return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
+LLM = OpenAICompatibleLLM(
+    base_url=os.environ.get("OPENAI_BASE_URL", "https://openrouter.ai/api/v1"),
+    api_key=_load_key(),
+    model=os.environ.get("OPENAI_MODEL", "stealth/tinsel-alpha"),
+    temperature=0.7,
+    timeout=120,
+)
+
+
+_LLM_LOCK = threading.Lock()
+
+
+def _config_dict() -> dict:
+    """Current provider settings — never includes the key itself."""
+    return {
+        "base_url": LLM.base_url,
+        "model": LLM.model,
+        "has_key": bool(LLM.api_key),
+    }
+
+
+def _apply_config(payload: dict) -> dict:
+    """Update provider/base/model/key in memory. api_key: null=keep,
+    ""=clear, any other string=replace."""
+    base_url = (payload.get("base_url") or "").strip().rstrip("/")
+    model = (payload.get("model") or "").strip()
+    if not base_url.startswith(("http://", "https://")):
+        raise ValueError("base_url must start with http:// or https://")
+    if not model:
+        raise ValueError("model is required")
+    with _LLM_LOCK:
+        LLM.base_url = base_url
+        LLM.model = model
+        if payload.get("api_key") is not None:
+            LLM.api_key = payload["api_key"]
+    return _config_dict()
+
+
+def _safe_campaign_path(name: str) -> Path:
+    """Resolve a bare campaign filename inside campaigns/ (no traversal)."""
+    name = (name or "").strip()
+    candidate = CAMPAIGNS_DIR / name
+    if not name or Path(name).name != name or candidate.suffix != ".json":
+        raise ValueError("file must be a plain .json filename")
+    return candidate
+
+
+def _save_campaign(name: str, data) -> dict:
+    """Write a campaign JSON into campaigns/ (studio editor save).
+
+    Overwriting keeps a `<file>.bak` copy of the previous version
+    (not listed by /campaigns.json, which only globs *.json).
+    """
+    if not isinstance(data, dict):
+        raise ValueError("campaign data must be a JSON object")
+    CAMPAIGNS_DIR.mkdir(parents=True, exist_ok=True)
+    candidate = _safe_campaign_path(name)
+    if candidate.is_file():
+        (CAMPAIGNS_DIR / (candidate.name + ".bak")).write_bytes(candidate.read_bytes())
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    candidate.write_text(text, encoding="utf-8")
+    return {"file": candidate.name, "bytes": len(text.encode("utf-8"))}
+
+
+def _delete_campaign(name: str) -> dict:
+    candidate = _safe_campaign_path(name)
+    if not candidate.is_file():
+        raise ValueError("campaign not found")
+    candidate.unlink()
+    return {"file": candidate.name, "deleted": True}
+
+
+def _build_prompt(payload: dict) -> str:
+    """Build the narration prompt for this moment (no LLM call yet)."""
+    persona = _build(Persona, payload.get("persona") or {})
+    event = _build(Event, payload["event"]) if payload.get("event") else None
+    ctx = TrainerContext(
+        persona=persona,
+        mood=payload.get("mood") or "Neutral",
+        energy_hint=payload.get("energy_hint") or "",
+        turn=payload.get("turn"),
+        stats=tuple(_build(Stat, s) for s in payload.get("stats") or []),
+        current_stats=tuple(
+            (c.get("name") or "", c.get("level") or "")
+            for c in payload.get("current_stats") or []
+        ),
+        check_results=tuple(
+            CheckOutcome(
+                stat_name=c.get("stat_name") or c.get("stat_id") or "",
+                current=c.get("current") or "",
+                required=c.get("required") or "",
+                op=c.get("op") or ">=",
+                passed=bool(c.get("passed")),
+            )
+            for c in payload.get("check_results") or []
+        ),
+        recent_narration=tuple(payload.get("recent_narration") or []),
+        history=tuple(payload.get("history") or []),
+        event=event,
+        trainer_name=payload.get("trainer_name") or "Player",
+        trainer_tone=payload.get("trainer_tone") or "Direct order",
+        trainer_line=payload.get("trainer_line") or "",
+        action=payload.get("action") or "",
+        result=payload.get("result") or "",
+    )
+
+    kind = payload.get("kind")
+    if kind == "training":
+        stat = _build(Stat, payload.get("stat") or {})
+        prompt = training_scene_prompt(ctx, stat, bool(payload.get("success")),
+                                       bool(payload.get("critical")))
+    elif kind == "rest":
+        prompt = rest_scene_prompt(ctx, payload.get("activity") or "Resting")
+    elif kind == "gate":
+        prompt = gate_scene_prompt(ctx, bool(payload.get("passed")))
+    else:
+        prompt = event_scene_prompt(ctx)
+
+    return prompt
+
+
+def _narrate(payload: dict) -> str:
+    """Build the prompt and ask the LLM (non-streaming). Returns prose."""
+    prompt = _build_prompt(payload)
+    reply = asyncio.run(LLM.send_to_llm(prompt))
+    return clean_narration(reply, payload.get("fallback") or "")
+
+
+class Handler(BaseHTTPRequestHandler):
+    wbufsize = 0  # unbuffered: streamed chunks must reach the browser now
+
+    def log_message(self, format, *args):
+        pass  # quiet
+
+    def _send(self, code: int, body: bytes, content_type: str):
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _narrate_stream(self, payload: dict):
+        """SSE: forward provider chunks to the browser as they arrive."""
+        prompt = _build_prompt(payload)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+
+        def push(obj: dict):
+            self.wfile.write(f"data: {json.dumps(obj)}\n\n".encode())
+
+        chunks: list[str] = []
+        try:
+            with _LLM_LOCK:
+                for chunk in LLM.stream_send(prompt):
+                    chunks.append(chunk)
+                    push({"text": chunk})
+            push({"done": True, "text": clean_narration("".join(chunks), payload.get("fallback") or "")})
+        except Exception as e:
+            try:
+                push({"error": str(e)})
+            except Exception:
+                pass
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        if parsed.path == "/config":
+            body = json.dumps(_config_dict()).encode()
+            self._send(200, body, "application/json")
+        elif parsed.path == "/campaigns.json":
+            files = sorted(p.name for p in CAMPAIGNS_DIR.glob("*.json")) if CAMPAIGNS_DIR.exists() else []
+            body = json.dumps({"files": files}).encode()
+            self._send(200, body, "application/json")
+        elif parsed.path == "/campaign":
+            name = (parse_qs(parsed.query).get("file") or [""])[0]
+            candidate = CAMPAIGNS_DIR / name
+            if name and Path(name).name == name and candidate.suffix == ".json" and candidate.is_file():
+                self._send(200, candidate.read_bytes(), "application/json")
+            else:
+                body = json.dumps({"error": "campaign not found"}).encode()
+                self._send(404, body, "application/json")
+        elif parsed.path in ("/studio", "/studio.html"):
+            if STUDIO.is_file():
+                self._send(200, STUDIO.read_bytes(), "text/html; charset=utf-8")
+            else:
+                self._send(404, b"studio.html not found", "text/plain")
+        elif parsed.path in ("/", "/index.html"):
+            self._send(200, INDEX.read_bytes(), "text/html; charset=utf-8")
+        else:
+            self._send(404, b"not found", "text/plain")
+
+    def do_POST(self):
+        if self.path not in ("/narrate", "/narrate-stream", "/config",
+                             "/campaign-save", "/campaign-delete"):
+            self._send(404, b"not found", "text/plain")
+            return
+        payload: dict = {}
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            payload = json.loads(self.rfile.read(length) or b"{}")
+            if self.path == "/config":
+                body = json.dumps(_apply_config(payload)).encode()
+                self._send(200, body, "application/json")
+                return
+            if self.path == "/campaign-save":
+                body = json.dumps(_save_campaign(payload.get("file") or "",
+                                                 payload.get("data"))).encode()
+                self._send(200, body, "application/json")
+                return
+            if self.path == "/campaign-delete":
+                body = json.dumps(_delete_campaign(payload.get("file") or "")).encode()
+                self._send(200, body, "application/json")
+                return
+            if self.path == "/narrate-stream":
+                self._narrate_stream(payload)
+                return
+            with _LLM_LOCK:
+                text = _narrate(payload)
+            body = json.dumps({"text": text}).encode()
+            self._send(200, body, "application/json")
+        except Exception as e:
+            if self.path in ("/config", "/campaign-save", "/campaign-delete"):
+                body = json.dumps({"error": str(e)}).encode()
+                self._send(400, body, "application/json")
+                return
+            # Never break the game: hand back the fallback beats.
+            body = json.dumps({"text": payload.get("fallback") or "", "error": str(e)}).encode()
+            self._send(200, body, "application/json")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="AI Roguelite HTML server + narration")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--model", default=None, help="Override LLM model id")
+    args = parser.parse_args()
+
+    if args.model:
+        LLM.model = args.model
+
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    print(f"Serving http://{args.host}:{args.port}  (model: {LLM.model or 'unset'})")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    main()

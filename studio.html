@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaign Studio — AI Roguelite</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 16px 24px;
+    background: #121218; color: #e8e6df;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  h1 { font-size: 1.3rem; margin: 0; }
+  h2 { font-size: .92rem; margin: 18px 0 8px; color: #c9a35c; letter-spacing: .04em; text-transform: uppercase; }
+  h2:first-child { margin-top: 0; }
+  h3 { font-size: .95rem; margin: 18px 0 8px; color: #e8c87a; }
+  .sys { color: #9a97a3; font-size: .88rem; }
+  .err-text { color: #e88a8a; }
+  .ok-text { color: #9fd3a8; }
+
+  /* ── top bar ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: #17171f; border-bottom: 1px solid #33333f;
+    margin: 0 -16px; padding: 10px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .tb-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tb-row .spacer { flex: 1; }
+  #fileStatus { font-weight: 600; color: #e8c87a; }
+  #statusMsg { min-height: 1.1em; font-size: .88rem; color: #9a97a3; }
+  #statusMsg.err { color: #e88a8a; }
+  #dirtyDot { color: #e8c87a; font-size: .85rem; font-weight: 700; }
+  select#fileSelect { max-width: 320px; }
+
+  /* ── layout ── */
+  .layout {
+    display: grid; grid-template-columns: 290px 1fr; gap: 14px;
+    max-width: 1460px; margin: 14px auto 0; align-items: start;
+  }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .panel {
+    background: #1c1c24; border: 1px solid #33333f; border-radius: 10px;
+    padding: 16px;
+  }
+  .sidebar { position: sticky; top: 118px; max-height: calc(100vh - 132px); overflow-y: auto; }
+  @media (max-width: 900px) { .sidebar { position: static; max-height: none; } }
+
+  /* ── controls ── */
+  button, .file-btn, .navlink {
+    background: #262633; color: #e8e6df; border: 1px solid #444455;
+    border-radius: 8px; padding: 8px 12px; font-size: .9rem; cursor: pointer;
+    font-family: inherit; text-decoration: none; display: inline-block;
+  }
+  button:hover, .file-btn:hover, .navlink:hover { background: #34344a; border-color: #c9a35c; }
+  button:disabled { opacity: .35; cursor: default; }
+  button.primary { background: #3a3320; border-color: #c9a35c; font-weight: 700; }
+  button.danger:hover { border-color: #c05c5c; color: #efa9a9; }
+  button.small { padding: 4px 9px; font-size: .83rem; border-radius: 6px; }
+  .inp {
+    width: 100%; background: #12121a; color: #e8e6df; border: 1px solid #444455;
+    border-radius: 6px; padding: 7px 9px; font-size: .92rem; font-family: inherit;
+  }
+  .inp:focus { outline: none; border-color: #c9a35c; }
+  .inp.bad { border-color: #c05c5c; }
+  textarea.inp { resize: vertical; line-height: 1.45; }
+  select.inp { width: auto; }
+  .field { display: block; margin-bottom: 12px; }
+  .field > .lbl { display: block; font-size: .8rem; color: #9a97a3; margin-bottom: 4px; letter-spacing: .02em; }
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .cols2 { grid-template-columns: 1fr; } }
+  .checkrow { display: flex; align-items: center; gap: 8px; font-size: .92rem; margin: 6px 0 12px; }
+  .checkrow input { width: 16px; height: 16px; accent-color: #c9a35c; }
+  .hint { font-size: .82rem; color: #9a97a3; margin-top: 3px; }
+
+  /* ── sidebar ── */
+  #sectionNav { display: flex; flex-direction: column; gap: 6px; }
+  #sectionNav button { text-align: left; }
+  #sectionNav button.active { background: #3a3320; border-color: #c9a35c; font-weight: 700; }
+  .pill {
+    float: right; background: #12121a; border: 1px solid #444455; border-radius: 999px;
+    padding: 0 8px; font-size: .75rem; color: #c9c6bb;
+  }
+  .file-item {
+    display: block; width: 100%; text-align: left; margin-bottom: 4px;
+    font-size: .86rem; padding: 6px 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .file-item.active { border-color: #c9a35c; color: #e8c87a; }
+  .issue-item { padding: 7px 4px; border-top: 1px solid #33333f; cursor: pointer; font-size: .87rem; }
+  .issue-item:hover { background: #23232f; }
+  .issue-item.error { color: #efa9a9; }
+  .issue-item.warn { color: #e0b56a; }
+  .issue-item .where { display: block; font-size: .74rem; color: #9a97a3; text-transform: uppercase; letter-spacing: .04em; }
+
+  /* ── stats ── */
+  .stat-card {
+    border: 1px solid #33333f; border-radius: 10px; background: #17171f;
+    padding: 14px; margin-bottom: 14px;
+  }
+  .card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .card-head .ctitle { font-weight: 700; color: #e8c87a; margin-right: auto; }
+  .stat-card .iconpng { width: 90px; }
+
+  /* ── events ── */
+  .ev-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .ev-toolbar input[type="search"] { flex: 1; min-width: 160px; width: auto; }
+  .events-grid { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1000px) { .events-grid { grid-template-columns: 1fr; } }
+  #eventList { max-height: 78vh; overflow-y: auto; padding-right: 2px; }
+  .ev-item {
+    border: 1px solid #33333f; border-radius: 8px; background: #17171f;
+    padding: 9px 11px; margin-bottom: 7px; cursor: pointer;
+  }
+  .ev-item:hover { border-color: #55556a; }
+  .ev-item.selected { border-color: #c9a35c; background: #1f1d17; }
+  .ev-item .ev-name { font-weight: 600; font-size: .93rem; }
+  .ev-item .ev-meta { font-size: .78rem; color: #9a97a3; margin-top: 2px; }
+  .ev-item .ev-desc { font-size: .83rem; color: #b8b5c0; margin-top: 3px; }
+  .badge {
+    display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 7px; border-radius: 999px; margin-right: 6px; vertical-align: middle;
+  }
+  .badge-story { background: #2b3a2f; color: #9fd3a8; }
+  .badge-gate { background: #3d2b2b; color: #efa9a9; }
+  .badge-random { background: #2b3242; color: #a9c2ef; }
+  .warn-dot { color: #e8c87a; float: right; font-weight: 700; }
+  .err-dot { color: #e88a8a; float: right; font-weight: 700; }
+  .editor-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .editor-head .spacer { flex: 1; }
+  .subcard { border: 1px solid #33333f; border-radius: 8px; background: #17171f; padding: 12px; margin-bottom: 12px; }
+  .subcard > .sub-title { font-size: .8rem; color: #c9a35c; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; font-weight: 700; }
+  .beat-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: flex-start; }
+  .beat-row textarea { flex: 1; }
+  .beat-row .beat-btns { display: flex; flex-direction: column; gap: 4px; }
+  .cond-row, .delta-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+  .cond-row select, .delta-row select { flex: 1; min-width: 0; }
+  .cond-row input[type="number"], .delta-row input[type="number"] { width: 110px; flex: none; }
+  .empty-note { font-size: .85rem; color: #9a97a3; margin-bottom: 8px; }
+  #rawJson { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+  .glance-gate { padding: 4px 0; border-top: 1px solid #262633; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-row">
+    <h1>Campaign Studio</h1>
+    <span id="fileStatus" class="sys">(loading…)</span>
+    <span id="dirtyDot" hidden>● unsaved changes</span>
+    <span class="spacer"></span>
+    <a class="navlink" href="/">▶ Play Game</a>
+  </div>
+  <div class="tb-row">
+    <select id="fileSelect" class="inp" title="Open a campaign file from campaigns/"></select>
+    <button id="btnReload" title="Reload from disk (discards unsaved edits)">Reload</button>
+    <button id="btnNew">New</button>
+    <button id="btnSave" class="primary" title="Save (Ctrl+S)">Save</button>
+    <button id="btnSaveAs">Save As…</button>
+    <button id="btnDuplicate">Duplicate…</button>
+    <button id="btnDelete" class="danger">Delete</button>
+    <label class="file-btn" title="Open a campaign JSON from disk">Import…<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+    <button id="btnExport">Export</button>
+  </div>
+  <div id="statusMsg" role="status"></div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar panel">
+    <h2>Sections</h2>
+    <nav id="sectionNav">
+      <button data-view="overview" class="active">Overview</button>
+      <button data-view="persona">Persona</button>
+      <button data-view="stats">Stats <span id="statCount" class="pill">0</span></button>
+      <button data-view="events">Events <span id="eventCount" class="pill">0</span></button>
+      <button data-view="raw">Raw JSON</button>
+    </nav>
+    <h2>Campaign Files</h2>
+    <div id="fileList"></div>
+    <h2>Issues</h2>
+    <div id="issues"><div class="sys">—</div></div>
+    <h2>Summary</h2>
+    <div id="summary" class="sys">—</div>
+  </aside>
+
+  <main>
+    <!-- ── Overview ── -->
+    <section id="view-overview" class="panel view">
+      <h2>Overview</h2>
+      <div class="cols2">
+        <label class="field"><span class="lbl">Campaign ID</span><input id="ovId" class="inp" spellcheck="false"></label>
+        <label class="field"><span class="lbl">Campaign name</span><input id="ovName" class="inp"></label>
+      </div>
+      <label class="field"><span class="lbl">Description</span><textarea id="ovDesc" class="inp" rows="4"></textarea></label>
+      <h3>At a glance</h3>
+      <div id="glance" class="sys">—</div>
+      <p class="hint">Storage: <code>campaigns/*.json</code> next to <code>serve.py</code>. Drop a file there and it appears in the list — no rebuild, no registry. Saving overwrites in place and keeps a <code>.bak</code> copy of the previous version.</p>
+    </section>
+
+    <!-- ── Persona ── -->
+    <section id="view-persona" class="panel view" hidden>
+      <h2>Persona</h2>
+      <div class="cols2">
+        <label class="field"><span class="lbl">ID</span><input id="pId" class="inp" spellcheck="false"></label>
+        <label class="field"><span class="lbl">Name</span><input id="pName" class="inp"></label>
+      </div>
+      <div class="cols2">
+        <label class="field"><span class="lbl">Nickname</span><input id="pNickname" class="inp"></label>
+        <label class="field"><span class="lbl">Full picture (path / URL)</span><input id="pFullPic" class="inp" spellcheck="false"></label>
+      </div>
+      <label class="field"><span class="lbl">Short desc (prepended to narration)</span><textarea id="pShort" class="inp" rows="3"></textarea></label>
+      <label class="field"><span class="lbl">Long desc</span><textarea id="pLong" class="inp" rows="4"></textarea></label>
+      <label class="field"><span class="lbl">Appearance</span><textarea id="pAppearance" class="inp" rows="2"></textarea></label>
+      <div class="cols2">
+        <label class="field"><span class="lbl">Speech style</span><textarea id="pSpeech" class="inp" rows="2"></textarea></label>
+        <label class="field"><span class="lbl">Goal</span><textarea id="pGoal" class="inp" rows="2"></textarea></label>
+      </div>
+      <label class="field"><span class="lbl">Flaw</span><textarea id="pFlaw" class="inp" rows="2"></textarea></label>
+      <label class="field"><span class="lbl">Base prompt (image gen)</span><textarea id="pBase" class="inp" rows="2" spellcheck="false"></textarea></label>
+      <label class="field"><span class="lbl">Traits (one per line)</span><textarea id="pTraits" class="inp" rows="4"></textarea></label>
+      <label class="field"><span class="lbl">Sprites — raw JSON (Outfit list or null)</span><textarea id="pSprites" class="inp" rows="3" spellcheck="false"></textarea></label>
+    </section>
+
+    <!-- ── Stats ── -->
+    <section id="view-stats" class="panel view" hidden>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h2 style="margin:0;">Stats</h2>
+        <span class="sys" style="flex:1;">Event checks, deltas and conditions reference stats by <b>id</b> — renaming an id here breaks those references (the Issues panel will flag them).</span>
+        <button id="btnAddStat" class="primary">+ Add Stat</button>
+      </div>
+      <div id="statList" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- ── Events ── -->
+    <section id="view-events" class="panel view" hidden>
+      <div class="ev-toolbar">
+        <select id="eventFilter" class="inp">
+          <option value="all">All events</option>
+          <option value="story">Scheduled story</option>
+          <option value="gate">Gates</option>
+          <option value="random">Random pool</option>
+        </select>
+        <input id="eventSearch" class="inp" type="search" placeholder="Search name, id, beats…">
+      </div>
+      <div class="ev-toolbar">
+        <button id="btnAddStory">+ Story event</button>
+        <button id="btnAddGate">+ Gate</button>
+        <button id="btnAddRandom">+ Random event</button>
+        <span class="hint">Gate = scheduled event with a fatal check. Random = turn is null, fires by weighted chance (20% daily roll in game).</span>
+      </div>
+      <div class="events-grid">
+        <div id="eventList"></div>
+        <div id="eventEditor"></div>
+      </div>
+    </section>
+
+    <!-- ── Raw JSON ── -->
+    <section id="view-raw" class="panel view" hidden>
+      <h2>Raw JSON</h2>
+      <p class="hint">The whole campaign object, exactly as saved. Edit here for anything the forms don't cover — Apply parses it back into the editor.</p>
+      <label class="field"><span class="lbl">campaign.json</span><textarea id="rawJson" class="inp" rows="26" spellcheck="false"></textarea></label>
+      <div id="rawError" class="err-text" style="min-height:1.2em;margin-bottom:8px;"></div>
+      <button id="btnRawApply">Apply JSON</button>
+      <button id="btnRawRefresh">Refresh from editor</button>
+      <button id="btnRawFormat">Pretty-print</button>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let campaign = null, currentFile = "", dirty = false, view = "overview";
+let selectedEventId = null, files = [];
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function jsonText(v) { return v === undefined ? "null" : JSON.stringify(v); }
+function toInt(v) { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; }
+function toFloat(v) { const n = parseFloat(v); return Number.isFinite(n) ? n : null; }
+function slugify(s) {
+  const t = String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return t || "campaign";
+}
+function ensureJson(name) {
+  name = String(name || "").trim();
+  return name.endsWith(".json") ? name : name + ".json";
+}
+function setStatus(msg, isErr = false) {
+  const el = $("statusMsg");
+  el.textContent = msg || "";
+  el.className = isErr ? "err" : "";
+}
+function markDirty(v = true) {
+  dirty = v;
+  $("dirtyDot").hidden = !v;
+  $("fileStatus").textContent = currentFile || "(new campaign — unsaved)";
+}
+
+/* ── defaults / blank templates ── */
+function blankStat() {
+  return { id: "new_stat", name: "New Stat", desc: "", stat_icon_prompt: "", stat_icon_png: "",
+           facility_name: "", training_desc: "", high_desc: "", low_desc: "", growth_factor: 1.0, cutin: null };
+}
+function defaultCheck(fatal = true) {
+  return { stat_id: (campaign?.stats?.[0]?.id || ""), threshold: 30, fatal_on_fail: fatal,
+           secondary: null, pass_desc: "", fail_desc: "", pass_delta: null, fail_delta: null };
+}
+function uniqueEventId(prefix) {
+  const taken = new Set((campaign?.events || []).map(e => e.id));
+  let n = taken.size + 1;
+  while (taken.has(`${prefix}_${n}`)) n++;
+  return `${prefix}_${n}`;
+}
+function blankEvent(kind) {
+  const ev = { id: uniqueEventId(kind === "gate" ? "gate" : kind === "random" ? "random" : "story"),
+               name: "New Event", desc: "", story: ["Describe the beat here."],
+               turn: kind === "random" ? null : 1, chance: kind === "random" ? 0.2 : null,
+               once: true, requires: null, check: kind === "gate" ? defaultCheck(true) : null,
+               stat_delta: null, cg: null };
+  return ev;
+}
+function blankCampaign() {
+  const c = { id: "new_campaign", name: "Untitled Campaign", desc: "",
+              persona: { id: "new_persona", name: "", nickname: "", short_desc: "", long_desc: null,
+                         base_prompt: "", appearance: "", speech_style: "", traits: [], goal: "", flaw: "",
+                         sprites: null, full_picture: null },
+              stats: [blankStat()], events: [] };
+  campaign = c;
+  c.events = [blankEvent("story"), blankEvent("gate"), blankEvent("random")];
+  return c;
+}
+function normalize(c) {
+  c = (c && typeof c === "object") ? c : {};
+  c.id = c.id ?? ""; c.name = c.name ?? ""; c.desc = c.desc ?? "";
+  const pd = { id: "", name: "", nickname: "", short_desc: "", long_desc: null, base_prompt: "",
+               appearance: "", speech_style: "", traits: [], goal: "", flaw: "", sprites: null, full_picture: null };
+  c.persona = { ...pd, ...(c.persona || {}) };
+  if (!Array.isArray(c.persona.traits)) c.persona.traits = c.persona.traits ? [String(c.persona.traits)] : [];
+  c.stats = (Array.isArray(c.stats) ? c.stats : []).map(s => ({ ...blankStat(), ...(s || {}) }));
+  const cd = { stat_id: "", threshold: 0, fatal_on_fail: false, secondary: null,
+               pass_desc: "", fail_desc: "", pass_delta: null, fail_delta: null };
+  c.events = (Array.isArray(c.events) ? c.events : []).map(e => {
+    const ev = { id: "", name: "", desc: "", story: [], turn: null, chance: null, once: true,
+                 requires: null, check: null, stat_delta: null, cg: null, ...(e || {}) };
+    if (!Array.isArray(ev.story)) ev.story = ev.story ? [String(ev.story)] : [];
+    if (ev.check) ev.check = { ...cd, ...ev.check };
+    return ev;
+  });
+  return c;
+}
+
+/* ── derived helpers ── */
+function eventKind(ev) {
+  if (ev.check && ev.check.fatal_on_fail) return "gate";
+  if (ev.turn === null || ev.turn === undefined) return "random";
+  return "story";
+}
+function kindBadge(ev) {
+  const k = eventKind(ev);
+  if (k === "gate") return `<span class="badge badge-gate">Turn ${esc(ev.turn)} · GATE</span>`;
+  if (k === "random") return `<span class="badge badge-random">Random · ${Math.round((ev.chance || 0) * 100)}%</span>`;
+  return `<span class="badge badge-story">Turn ${esc(ev.turn)} · STORY</span>`;
+}
+function statName(id) {
+  const s = (campaign.stats || []).find(x => x.id === id);
+  return s ? (s.name || s.id) : id;
+}
+function statOptions(selected) {
+  const stats = campaign?.stats || [];
+  if (!stats.length) return `<option value="">— no stats —</option>`;
+  return stats.map(s => `<option value="${esc(s.id)}"${s.id === selected ? " selected" : ""}>${esc(s.name || s.id)} (${esc(s.id)})</option>`).join("");
+}
+function selectedEvent() {
+  const evs = campaign?.events || [];
+  return evs.find(e => e.id === selectedEventId) || filteredEvents()[0] || evs[0] || null;
+}
+function filteredEvents() {
+  const filter = $("eventFilter")?.value || "all";
+  const q = ($("eventSearch")?.value || "").trim().toLowerCase();
+  return (campaign?.events || []).filter(ev => {
+    if (filter !== "all" && eventKind(ev) !== filter) return false;
+    if (!q) return true;
+    return [ev.name, ev.id, ev.desc, ...(ev.story || [])].join(" ").toLowerCase().includes(q);
+  });
+}
+
+/* ── validation ── */
+function validate() {
+  const issues = [];
+  const add = (level, where, msg, extra = {}) => issues.push({ level, where, msg, ...extra });
+  if (!campaign) return issues;
+  if (!String(campaign.name || "").trim()) add("error", "overview", "Campaign name is empty", { view: "overview" });
+  if (!String(campaign.persona?.name || "").trim()) add("warn", "persona", "Persona name is empty", { view: "persona" });
+
+  const statIds = new Set();
+  (campaign.stats || []).forEach((s, i) => {
+    if (!String(s.id || "").trim()) add("error", "stats", `Stat #${i + 1} has no id`, { view: "stats", statIndex: i });
+    else if (statIds.has(s.id)) add("error", "stats", `Duplicate stat id "${s.id}"`, { view: "stats", statIndex: i });
+    statIds.add(s.id);
+    if (!String(s.name || "").trim()) add("warn", "stats", `Stat "${s.id || "#" + (i + 1)}" has no name`, { view: "stats", statIndex: i });
+  });
+
+  const checkRefs = (list, ev, label) => {
+    for (const c of list || []) {
+      if (!statIds.has(c.stat_id)) add("error", "events", `${ev.id || ev.name}: ${label} references unknown stat "${c.stat_id}"`, { view: "events", eventId: ev.id });
+    }
+  };
+  const checkDelta = (delta, ev, label) => {
+    for (const sid of Object.keys(delta || {})) {
+      if (!statIds.has(sid)) add("error", "events", `${ev.id || ev.name}: ${label} references unknown stat "${sid}"`, { view: "events", eventId: ev.id });
+    }
+  };
+
+  const evIds = new Set();
+  (campaign.events || []).forEach(ev => {
+    const at = { view: "events", eventId: ev.id };
+    if (!String(ev.id || "").trim()) add("error", "events", "An event has no id", at);
+    else if (evIds.has(ev.id)) add("error", "events", `Duplicate event id "${ev.id}"`, at);
+    evIds.add(ev.id);
+    if (!String(ev.name || "").trim()) add("warn", "events", `Event "${ev.id}" has no name`, at);
+    const hasTurn = ev.turn !== null && ev.turn !== undefined;
+    const hasChance = ev.chance !== null && ev.chance !== undefined;
+    if (hasTurn && hasChance) add("warn", "events", `${ev.id}: both turn and chance set — game treats turn-set events as scheduled`, at);
+    if (!hasTurn && !hasChance) add("error", "events", `${ev.id}: random event needs a chance (0.0–1.0)`, at);
+    if (hasChance && (ev.chance < 0 || ev.chance > 1)) add("warn", "events", `${ev.id}: chance ${ev.chance} is outside 0–1 (used as a weight)`, at);
+    if (!hasTurn && ev.check && ev.check.fatal_on_fail) add("warn", "events", `${ev.id}: fatal gate in the random pool — gates normally sit on a fixed turn`, at);
+    checkRefs(ev.requires, ev, "requires");
+    if (ev.check) {
+      const chk = ev.check;
+      if (!statIds.has(chk.stat_id)) add("error", "events", `${ev.id}: check references unknown stat "${chk.stat_id}"`, at);
+      checkRefs(chk.secondary, ev, "secondary check");
+      checkDelta(chk.pass_delta, ev, "pass_delta");
+      checkDelta(chk.fail_delta, ev, "fail_delta");
+      if (chk.fatal_on_fail) {
+        if (!(ev.story || []).length) add("error", "events", `${ev.id}: GATE has no story beats — the narrator has nothing to render`, at);
+        if (!String(chk.pass_desc || "").trim()) add("warn", "events", `${ev.id}: gate pass_desc is empty`, at);
+        if (!String(chk.fail_desc || "").trim()) add("warn", "events", `${ev.id}: gate fail_desc is empty`, at);
+      }
+      if (ev.stat_delta) add("warn", "events", `${ev.id}: stat_delta is ignored while a check is present`, at);
+    } else {
+      checkDelta(ev.stat_delta, ev, "stat_delta");
+    }
+    if (hasTurn && !(ev.story || []).length) add("warn", "events", `${ev.id}: scheduled event has no story beats`, at);
+  });
+  return issues;
+}
+
+/* ── rendering: sidebar / summary / issues ── */
+function renderSummary() {
+  if (!campaign) return;
+  const evs = campaign.events || [];
+  const gates = evs.filter(e => eventKind(e) === "gate");
+  const stories = evs.filter(e => eventKind(e) === "story");
+  const randoms = evs.filter(e => eventKind(e) === "random");
+  const maxTurn = Math.max(0, ...evs.map(e => e.turn || 0));
+  $("statCount").textContent = (campaign.stats || []).length;
+  $("eventCount").textContent = evs.length;
+  const issues = validate();
+  const errs = issues.filter(i => i.level === "error").length;
+  const warns = issues.length - errs;
+  $("summary").innerHTML =
+    `Persona: <b style="color:#e8e6df;">${esc(campaign.persona?.name || "—")}</b><br>` +
+    `Stats: ${(campaign.stats || []).length}<br>` +
+    `Events: ${evs.length} (${stories.length} story · ${gates.length} gate · ${randoms.length} random)<br>` +
+    `Turns: up to ${maxTurn}<br>` +
+    (errs ? `<span class="err-text">${errs} error${errs > 1 ? "s" : ""}</span>` : `<span class="ok-text">0 errors</span>`) +
+    (warns ? ` · <span style="color:#e0b56a;">${warns} warning${warns > 1 ? "s" : ""}</span>` : "");
+  $("glance").innerHTML =
+    `<span class="sys">Persona</span> ${esc(campaign.persona?.name || "—")}<br>` +
+    (gates.length
+      ? gates.map(g => `<div class="glance-gate"><span class="badge badge-gate">Turn ${esc(g.turn)}</span><b>${esc(g.name || g.id)}</b> — ${esc(statName(g.check.stat_id))} ≥ ${esc(g.check.threshold)}${(g.check.secondary || []).length ? " + " + g.check.secondary.map(c => `${esc(statName(c.stat_id))} ${esc(c.op)} ${esc(c.value)}`).join(", ") : ""}</div>`).join("")
+      : `<span class="sys">No gates yet.</span>`);
+}
+function renderIssues() {
+  const box = $("issues");
+  if (!campaign) { box.innerHTML = `<div class="sys">—</div>`; return; }
+  const issues = validate();
+  box.innerHTML = issues.length
+    ? issues.map((it, i) => `<div class="issue-item ${it.level}" data-issue="${i}"><span class="where">${esc(it.level)} · ${esc(it.where)}</span>${esc(it.msg)}</div>`).join("")
+    : `<div class="sys">No issues — clean.</div>`;
+  box._issues = issues;
+}
+
+/* ── rendering: overview & persona fills ── */
+function fillOverview() {
+  $("ovId").value = campaign.id || "";
+  $("ovName").value = campaign.name || "";
+  $("ovDesc").value = campaign.desc || "";
+}
+function fillPersona() {
+  const p = campaign.persona || {};
+  $("pId").value = p.id || ""; $("pName").value = p.name || ""; $("pNickname").value = p.nickname || "";
+  $("pFullPic").value = p.full_picture || "";
+  $("pShort").value = p.short_desc || ""; $("pLong").value = p.long_desc || "";
+  $("pAppearance").value = p.appearance || ""; $("pSpeech").value = p.speech_style || "";
+  $("pGoal").value = p.goal || ""; $("pFlaw").value = p.flaw || ""; $("pBase").value = p.base_prompt || "";
+  $("pTraits").value = (p.traits || []).join("\n");
+  $("pSprites").value = jsonText(p.sprites);
+}
+
+/* ── rendering: stats ── */
+function statCardHtml(s, i) {
+  const gf = s.growth_factor === null || s.growth_factor === undefined ? "" : s.growth_factor;
+  return `<div class="stat-card" data-stat-card="${i}" id="stat-card-${i}">
+    <div class="card-head">
+      <span class="ctitle" data-stat-title>${esc(s.name || "(unnamed)")} <span class="sys">(${esc(s.id)})</span></span>
+      <button class="small" data-sact="up" ${i === 0 ? "disabled" : ""}>↑</button>
+      <button class="small" data-sact="down" ${i === campaign.stats.length - 1 ? "disabled" : ""}>↓</button>
+      <button class="small" data-sact="dup">Duplicate</button>
+      <button class="small danger" data-sact="del">Delete</button>
+    </div>
+    <div class="cols2">
+      <label class="field"><span class="lbl">ID (referenced by events)</span><input class="inp" data-stat-field="id" value="${esc(s.id)}" spellcheck="false"></label>
+      <label class="field"><span class="lbl">Name</span><input class="inp" data-stat-field="name" value="${esc(s.name)}"></label>
+    </div>
+    <label class="field"><span class="lbl">Description</span><textarea class="inp" rows="2" data-stat-field="desc">${esc(s.desc)}</textarea></label>
+    <label class="field"><span class="lbl">Facility name (where it is worked on)</span><input class="inp" data-stat-field="facility_name" value="${esc(s.facility_name)}"></label>
+    <label class="field"><span class="lbl">Training / activity desc</span><textarea class="inp" rows="2" data-stat-field="training_desc">${esc(s.training_desc)}</textarea></label>
+    <div class="cols2">
+      <label class="field"><span class="lbl">High reads as</span><textarea class="inp" rows="2" data-stat-field="high_desc">${esc(s.high_desc)}</textarea></label>
+      <label class="field"><span class="lbl">Low reads as</span><textarea class="inp" rows="2" data-stat-field="low_desc">${esc(s.low_desc)}</textarea></label>
+    </div>
+    <div class="cols2">
+      <label class="field"><span class="lbl">Icon prompt</span><textarea class="inp" rows="2" data-stat-field="stat_icon_prompt" spellcheck="false">${esc(s.stat_icon_prompt)}</textarea></label>
+      <div class="cols2" style="gap:8px;">
+        <label class="field"><span class="lbl">Icon PNG / emoji</span><input class="inp iconpng" data-stat-field="stat_icon_png" value="${esc(s.stat_icon_png)}"></label>
+        <label class="field"><span class="lbl">Growth factor</span><input class="inp" type="number" step="any" data-stat-field="growth_factor" value="${esc(gf)}"></label>
+      </div>
+    </div>
+    <label class="field" style="margin-bottom:0;"><span class="lbl">Cut-in — raw JSON (Image or null)</span><textarea class="inp" rows="2" data-stat-field="cutinJson" spellcheck="false">${esc(jsonText(s.cutin))}</textarea></label>
+  </div>`;
+}
+function renderStats() {
+  $("statList").innerHTML = (campaign.stats || []).length
+    ? campaign.stats.map(statCardHtml).join("")
+    : `<div class="sys">No stats yet. Add one — events need stats to check and deltas to change.</div>`;
+}
+
+/* ── rendering: events list + editor ── */
+function renderEventList() {
+  const box = $("eventList");
+  if (!campaign?.events?.length) { box.innerHTML = `<div class="sys">No events yet.</div>`; return; }
+  const issues = validate();
+  const errIds = new Set(issues.filter(i => i.level === "error" && i.eventId).map(i => i.eventId));
+  const warnIds = new Set(issues.filter(i => i.level !== "error" && i.eventId).map(i => i.eventId));
+  const sel = selectedEvent();
+  const list = filteredEvents();
+  box.innerHTML = list.length
+    ? list.map(ev => `<div class="ev-item${sel && ev.id === sel.id ? " selected" : ""}" data-ev-select="${esc(ev.id)}">
+        ${errIds.has(ev.id) ? `<span class="err-dot" title="Has validation errors">!</span>` : warnIds.has(ev.id) ? `<span class="warn-dot" title="Has warnings">!</span>` : ""}
+        ${kindBadge(ev)}<span class="ev-name">${esc(ev.name || ev.id || "(unnamed)")}</span>
+        <div class="ev-meta">${esc(ev.id)}${ev.check ? ` · check ${esc(statName(ev.check.stat_id))} ≥ ${esc(ev.check.threshold)}` : ""}</div>
+        ${ev.desc ? `<div class="ev-desc">${esc(ev.desc)}</div>` : ""}
+      </div>`).join("")
+    : `<div class="sys">No events match the filter.</div>`;
+}
+function condRowsHtml(list, kind) {
+  const rows = (list || []).map((c, i) => `<div class="cond-row">
+      <select class="inp cond-stat">${statOptions(c.stat_id)}</select>
+      <select class="inp cond-op" style="flex:none;width:76px;">${["≥",">=","<=","<",">","==","!="].filter((v, idx, a) => a.indexOf(v) === idx).map(op => `<option value="${esc(op === "≥" ? ">=" : op)}"${(c.op || ">=") === (op === "≥" ? ">=" : op) ? " selected" : ""}>${esc(op)}</option>`).join("")}</select>
+      <input class="inp cond-val" type="number" value="${esc(c.value ?? "")}">
+      <button class="small danger" data-act="cond-del" data-kind="${kind}" data-idx="${i}">✕</button>
+    </div>`).join("");
+  return `<div data-cond="${kind}">${rows || `<div class="empty-note">No conditions.</div>`}
+    <button class="small" data-act="cond-add" data-kind="${kind}">+ Condition</button></div>`;
+}
+function deltaRowsHtml(obj, kind) {
+  const entries = Object.entries(obj || {});
+  const rows = entries.map(([sid, v]) => `<div class="delta-row">
+      <select class="inp delta-stat">${statOptions(sid)}</select>
+      <input class="inp delta-val" type="number" value="${esc(v)}">
+      <button class="small danger" data-act="delta-del" data-kind="${kind}">✕</button>
+    </div>`).join("");
+  return `<div data-delta="${kind}">${rows || `<div class="empty-note">No changes.</div>`}
+    <button class="small" data-act="delta-add" data-kind="${kind}">+ Stat change</button></div>`;
+}
+function checkEditorHtml(ev) {
+  const chk = ev.check;
+  return `<div class="subcard">
+    <div class="sub-title">Stat check</div>
+    <div class="cols2">
+      <label class="field"><span class="lbl">Primary stat</span><select class="inp" data-check-field="stat_id" style="width:100%;">${statOptions(chk.stat_id)}</select></label>
+      <label class="field"><span class="lbl">Threshold</span><input class="inp" type="number" data-ev-num="threshold" value="${esc(chk.threshold ?? "")}"></label>
+    </div>
+    <label class="checkrow"><input type="checkbox" data-ev-check="fatal_on_fail" ${chk.fatal_on_fail ? "checked" : ""}> Fatal on fail (gate — failing ends the run)</label>
+    <label class="field"><span class="lbl">Pass hint (pass_desc)</span><textarea class="inp" rows="2" data-ev-text="pass_desc">${esc(chk.pass_desc)}</textarea></label>
+    <label class="field"><span class="lbl">Fail hint (fail_desc)</span><textarea class="inp" rows="2" data-ev-text="fail_desc">${esc(chk.fail_desc)}</textarea></label>
+    <div class="lbl" style="font-size:.8rem;color:#9a97a3;margin-bottom:5px;">Secondary requirements (ALL must pass)</div>
+    ${condRowsHtml(chk.secondary, "secondary")}
+    <h3 style="margin-top:14px;">On pass</h3>
+    ${deltaRowsHtml(chk.pass_delta, "pass_delta")}
+    <h3>On fail</h3>
+    ${deltaRowsHtml(chk.fail_delta, "fail_delta")}
+  </div>`;
+}
+function renderEventEditor() {
+  const box = $("eventEditor");
+  const ev = selectedEvent();
+  if (!ev) { box.innerHTML = `<div class="sys">No event selected. Add one above, or clear the search.</div>`; return; }
+  selectedEventId = ev.id;
+  const idx = campaign.events.indexOf(ev);
+  const isRandom = ev.turn === null || ev.turn === undefined;
+  const beats = (ev.story || []).map((b, i) => `<div class="beat-row">
+      <textarea class="inp beat-ta" rows="2" data-idx="${i}">${esc(b)}</textarea>
+      <div class="beat-btns">
+        <button class="small" data-act="beat-up" data-idx="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button class="small" data-act="beat-down" data-idx="${i}" ${i === ev.story.length - 1 ? "disabled" : ""}>↓</button>
+        <button class="small danger" data-act="beat-del" data-idx="${i}">✕</button>
+      </div>
+    </div>`).join("");
+  box.innerHTML = `
+    <div class="editor-head">
+      ${kindBadge(ev)}
+      <span class="sys">${esc(ev.id)}</span>
+      <span class="spacer"></span>
+      <button class="small" data-act="ev-up" ${idx === 0 ? "disabled" : ""}>↑ Move</button>
+      <button class="small" data-act="ev-down" ${idx === campaign.events.length - 1 ? "disabled" : ""}>↓ Move</button>
+      <button class="small" data-act="ev-dup">Duplicate</button>
+      <button class="small danger" data-act="ev-del">Delete</button>
+    </div>
+    <div class="cols2">
+      <label class="field"><span class="lbl">ID</span><input class="inp" data-ev-text="id" value="${esc(ev.id)}" spellcheck="false"></label>
+      <label class="field"><span class="lbl">Name</span><input class="inp" data-ev-text="name" value="${esc(ev.name)}"></label>
+    </div>
+    <label class="field"><span class="lbl">Description (summary shown before narration)</span><textarea class="inp" rows="2" data-ev-text="desc">${esc(ev.desc)}</textarea></label>
+
+    <h3>Placement</h3>
+    <div class="cols2">
+      <label class="field"><span class="lbl">Mode</span>
+        <select class="inp" data-ev-mode style="width:100%;">
+          <option value="scheduled"${!isRandom ? " selected" : ""}>Scheduled (fixed turn)</option>
+          <option value="random"${isRandom ? " selected" : ""}>Random pool</option>
+        </select>
+      </label>
+      ${isRandom
+        ? `<label class="field"><span class="lbl">Chance (0.0–1.0, weight)</span><input class="inp" type="number" step="0.01" min="0" max="1" data-ev-num="chance" value="${esc(ev.chance ?? "")}"></label>`
+        : `<label class="field"><span class="lbl">Turn</span><input class="inp" type="number" min="1" data-ev-num="turn" value="${esc(ev.turn ?? "")}"></label>`}
+    </div>
+    ${isRandom ? `<label class="checkrow"><input type="checkbox" data-ev-check="once" ${ev.once ? "checked" : ""}> Once only (remove from pool after firing)</label>` : ""}
+
+    <h3>Story beats</h3>
+    <div>${beats || `<div class="empty-note">No beats.</div>`}</div>
+    <button class="small" data-act="beat-add">+ Beat</button>
+    <p class="hint">Beats are what the narrator renders — gates especially need them.</p>
+
+    <h3>Requires (all must be true to fire)</h3>
+    ${condRowsHtml(ev.requires, "requires")}
+
+    <h3>Check</h3>
+    <label class="checkrow"><input type="checkbox" data-ev-hascheck ${ev.check ? "checked" : ""}> Has stat check</label>
+    ${ev.check ? checkEditorHtml(ev) : `<p class="hint">No check — the event just plays its beats and applies stat_delta below. A <b>gate</b> is a scheduled event whose check is fatal.</p>`}
+
+    ${ev.check
+      ? `<p class="hint">stat_delta is ignored while a check is present (pass_delta / fail_delta apply instead).</p>`
+      : `<h3>Stat changes on fire</h3>${deltaRowsHtml(ev.stat_delta, "stat_delta")}`}
+
+    <label class="field" style="margin-top:14px;"><span class="lbl">CG — raw JSON (Image or null)</span><textarea class="inp" rows="2" data-ev-cg spellcheck="false">${esc(jsonText(ev.cg))}</textarea></label>
+  `;
+}
+
+/* ── delta / condition rebuild from DOM rows ── */
+function getDeltaTarget(ev, kind) {
+  if (kind === "stat_delta") return ev.stat_delta;
+  return ev.check ? ev.check[kind] : null;
+}
+function setDeltaTarget(ev, kind, val) {
+  if (kind === "stat_delta") ev.stat_delta = val;
+  else if (ev.check) ev.check[kind] = val;
+}
+function rebuildDelta(ev, wrap) {
+  const kind = wrap.dataset.delta;
+  const obj = {};
+  wrap.querySelectorAll(".delta-row").forEach(row => {
+    const sid = row.querySelector(".delta-stat")?.value || "";
+    const v = toInt(row.querySelector(".delta-val")?.value);
+    if (sid) obj[sid] = v ?? 0;
+  });
+  setDeltaTarget(ev, kind, Object.keys(obj).length ? obj : null);
+}
+function rebuildConds(ev, wrap) {
+  const kind = wrap.dataset.cond;
+  const list = [...wrap.querySelectorAll(".cond-row")].map(row => ({
+    stat_id: row.querySelector(".cond-stat")?.value || "",
+    op: row.querySelector(".cond-op")?.value || ">=",
+    value: toInt(row.querySelector(".cond-val")?.value) ?? 0,
+  }));
+  const val = list.length ? list : null;
+  if (kind === "requires") ev.requires = val;
+  else if (ev.check) ev.check.secondary = val;
+}
+
+/* ── render all ── */
+function renderAll() {
+  if (!campaign) return;
+  fillOverview(); fillPersona(); renderStats();
+  renderEventList(); renderEventEditor();
+  renderIssues(); renderSummary(); markDirty(dirty);
+}
+function refreshLight() { renderIssues(); renderSummary(); }
+
+/* ── persistence (serve.py) ── */
+async function refreshFileList() {
+  const r = await fetch("/campaigns.json");
+  if (!r.ok) throw new Error("campaign list unavailable");
+  files = (await r.json()).files || [];
+  $("fileSelect").innerHTML = files.length
+    ? files.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")
+    : `<option value="">(no campaign files — New to start)</option>`;
+  if (currentFile) $("fileSelect").value = currentFile;
+  $("fileList").innerHTML = files.length
+    ? files.map(f => `<button class="file-item${f === currentFile ? " active" : ""}" data-file="${esc(f)}" title="${esc(f)}">${esc(f)}</button>`).join("")
+    : `<div class="sys">campaigns/ is empty.</div>`;
+}
+function suggestName() {
+  return ensureJson(slugify(campaign?.id && campaign.id !== "new_campaign" ? campaign.id : campaign?.name) || "campaign");
+}
+async function loadFile(name, force = false) {
+  if (!name) return;
+  if (!force && dirty && !confirm(`Discard unsaved changes and open ${name}?`)) { $("fileSelect").value = currentFile; return; }
+  const r = await fetch(`/campaign?file=${encodeURIComponent(name)}`);
+  if (!r.ok) throw new Error(`could not load ${name}`);
+  campaign = normalize(await r.json());
+  currentFile = name;
+  selectedEventId = campaign.events[0]?.id || null;
+  dirty = false;
+  $("fileSelect").value = name;
+  await refreshFileList().catch(() => {});
+  renderAll();
+  setStatus(`Loaded ${name} — ${campaign.events.length} events, ${(campaign.stats || []).length} stats.`);
+}
+async function saveCampaign(file) {
+  const r = await fetch("/campaign-save", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ file, data: campaign }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "save failed");
+  currentFile = data.file;
+  dirty = false;
+  await refreshFileList().catch(() => {});
+  markDirty(false);
+  setStatus(`Saved ${data.file} (${(data.bytes / 1024).toFixed(1)} KB). The game page picks it up on its next load.`);
+}
+async function deleteCampaign(file) {
+  const r = await fetch("/campaign-delete", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ file }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "delete failed");
+  return data;
+}
+function newCampaign(ask = true) {
+  if (ask && dirty && !confirm("Discard unsaved changes and start a new campaign?")) return;
+  campaign = blankCampaign();
+  currentFile = "";
+  selectedEventId = campaign.events[0]?.id || null;
+  dirty = true;
+  $("fileSelect").value = "";
+  renderAll();
+  setStatus("New campaign — Save As… or Ctrl+S to write it into campaigns/.");
+}
+
+/* ── view switching ── */
+function switchView(v) {
+  view = v;
+  document.querySelectorAll(".view").forEach(s => { s.hidden = s.id !== `view-${v}`; });
+  document.querySelectorAll("#sectionNav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  if (v === "raw") fillRaw();
+}
+$("sectionNav").addEventListener("click", e => {
+  const b = e.target.closest("[data-view]");
+  if (b) switchView(b.dataset.view);
+});
+
+/* ── overview & persona bindings ── */
+function bind(id, fn, evt = "input") {
+  $(id).addEventListener(evt, e => { fn(e.target.value); markDirty(true); refreshLight(); });
+}
+bind("ovId", v => campaign.id = v);
+bind("ovName", v => campaign.name = v);
+bind("ovDesc", v => campaign.desc = v);
+bind("pId", v => campaign.persona.id = v);
+bind("pName", v => campaign.persona.name = v);
+bind("pNickname", v => campaign.persona.nickname = v);
+bind("pFullPic", v => campaign.persona.full_picture = v || null);
+bind("pShort", v => campaign.persona.short_desc = v);
+bind("pLong", v => campaign.persona.long_desc = v || null);
+bind("pAppearance", v => campaign.persona.appearance = v);
+bind("pSpeech", v => campaign.persona.speech_style = v);
+bind("pGoal", v => campaign.persona.goal = v);
+bind("pFlaw", v => campaign.persona.flaw = v);
+bind("pBase", v => campaign.persona.base_prompt = v);
+bind("pTraits", v => campaign.persona.traits = v.split("\n").map(t => t.trim()).filter(Boolean));
+$("pSprites").addEventListener("change", e => {
+  try {
+    campaign.persona.sprites = JSON.parse(e.target.value.trim() || "null");
+    e.target.classList.remove("bad"); markDirty(true); setStatus("");
+  } catch (err) {
+    e.target.classList.add("bad"); setStatus(`Sprites JSON is invalid: ${err.message}`, true);
+  }
+});
+
+/* ── stats bindings (delegated) ── */
+$("statList").addEventListener("input", e => {
+  const el = e.target.closest("[data-stat-field]");
+  if (!el || el.dataset.statField === "cutinJson") return;
+  const card = el.closest("[data-stat-card]");
+  const i = +card.dataset.statCard, f = el.dataset.statField;
+  campaign.stats[i][f] = f === "growth_factor" ? (el.value === "" ? null : toFloat(el.value)) : el.value;
+  const title = card.querySelector("[data-stat-title]");
+  if (title) title.innerHTML = `${esc(campaign.stats[i].name || "(unnamed)")} <span class="sys">(${esc(campaign.stats[i].id)})</span>`;
+  markDirty(true); refreshLight();
+});
+$("statList").addEventListener("change", e => {
+  const el = e.target.closest('[data-stat-field="cutinJson"]');
+  if (!el) return;
+  const i = +el.closest("[data-stat-card]").dataset.statCard;
+  try {
+    campaign.stats[i].cutin = JSON.parse(el.value.trim() || "null");
+    el.classList.remove("bad"); markDirty(true); setStatus("");
+  } catch (err) {
+    el.classList.add("bad"); setStatus(`Cut-in JSON is invalid: ${err.message}`, true);
+  }
+});
+$("statList").addEventListener("click", e => {
+  const btn = e.target.closest("[data-sact]");
+  if (!btn) return;
+  const i = +btn.closest("[data-stat-card]").dataset.statCard;
+  const act = btn.dataset.sact, arr = campaign.stats;
+  if (act === "del") { arr.splice(i, 1); }
+  else if (act === "dup") {
+    const copy = JSON.parse(JSON.stringify(arr[i]));
+    const taken = new Set(arr.map(s => s.id));
+    let n = 2; while (taken.has(`${copy.id}_${n}`)) n++;
+    copy.id = `${copy.id}_${n}`; copy.name = `${copy.name} (copy)`;
+    arr.splice(i + 1, 0, copy);
+  }
+  else if (act === "up" && i > 0) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; }
+  else if (act === "down" && i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; }
+  else return;
+  markDirty(true); renderStats(); renderEventEditor(); refreshLight();
+});
+$("btnAddStat").addEventListener("click", () => {
+  const s = blankStat();
+  const taken = new Set(campaign.stats.map(x => x.id));
+  let n = campaign.stats.length + 1;
+  while (taken.has(`new_stat_${n}`)) n++;
+  s.id = campaign.stats.length === 1 && campaign.stats[0].id === "new_stat" ? "new_stat_2" : `new_stat_${n}`;
+  campaign.stats.push(s);
+  markDirty(true); renderStats(); renderEventEditor(); refreshLight();
+  document.getElementById(`stat-card-${campaign.stats.length - 1}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+/* ── events bindings (delegated) ── */
+$("eventFilter").addEventListener("change", () => { renderEventList(); renderEventEditor(); });
+$("eventSearch").addEventListener("input", () => { renderEventList(); });
+$("eventList").addEventListener("click", e => {
+  const item = e.target.closest("[data-ev-select]");
+  if (!item) return;
+  selectedEventId = item.dataset.evSelect;
+  renderEventList(); renderEventEditor();
+});
+function addEvent(kind) {
+  const ev = blankEvent(kind);
+  campaign.events.push(ev);
+  selectedEventId = ev.id;
+  $("eventFilter").value = "all";
+  markDirty(true); renderEventList(); renderEventEditor(); refreshLight();
+}
+$("btnAddStory").addEventListener("click", () => addEvent("story"));
+$("btnAddGate").addEventListener("click", () => addEvent("gate"));
+$("btnAddRandom").addEventListener("click", () => addEvent("random"));
+
+$("eventEditor").addEventListener("input", e => {
+  const ev = selectedEvent();
+  if (!ev) return;
+  const el = e.target;
+  const deltaWrap = el.closest("[data-delta]");
+  if (deltaWrap) { rebuildDelta(ev, deltaWrap); markDirty(true); refreshLight(); return; }
+  const condWrap = el.closest("[data-cond]");
+  if (condWrap) { rebuildConds(ev, condWrap); markDirty(true); refreshLight(); return; }
+  if (el.classList.contains("beat-ta")) {
+    ev.story[+el.dataset.idx] = el.value;
+    markDirty(true); refreshLight(); return;
+  }
+  const tf = el.dataset?.evText;
+  if (tf) {
+    if (tf === "id") { ev.id = el.value; selectedEventId = el.value; }
+    else if (tf === "pass_desc" || tf === "fail_desc") { if (ev.check) ev.check[tf] = el.value; }
+    else ev[tf] = el.value;
+    markDirty(true); renderEventList(); refreshLight(); return;
+  }
+  const nf = el.dataset?.evNum;
+  if (nf) {
+    if (nf === "threshold") { if (ev.check) ev.check.threshold = toInt(el.value) ?? 0; }
+    else if (nf === "chance") ev.chance = el.value === "" ? null : toFloat(el.value);
+    else ev[nf] = el.value === "" ? null : toInt(el.value);
+    markDirty(true); renderEventList(); refreshLight(); return;
+  }
+});
+$("eventEditor").addEventListener("change", e => {
+  const ev = selectedEvent();
+  if (!ev) return;
+  const el = e.target;
+  const deltaWrap = el.closest("[data-delta]");
+  if (deltaWrap) { rebuildDelta(ev, deltaWrap); markDirty(true); refreshLight(); return; }
+  const condWrap = el.closest("[data-cond]");
+  if (condWrap) { rebuildConds(ev, condWrap); renderEventList(); markDirty(true); refreshLight(); return; }
+  if (el.hasAttribute("data-ev-cg")) {
+    try {
+      ev.cg = JSON.parse(el.value.trim() || "null");
+      el.classList.remove("bad"); markDirty(true); setStatus("");
+    } catch (err) {
+      el.classList.add("bad"); setStatus(`CG JSON is invalid: ${err.message}`, true);
+    }
+    return;
+  }
+  if (el.hasAttribute("data-ev-mode")) {
+    if (el.value === "random") { ev.chance = ev.chance ?? 0.2; ev.turn = null; }
+    else { ev.turn = ev.turn ?? 1; ev.chance = null; }
+    markDirty(true); renderEventList(); renderEventEditor(); refreshLight(); return;
+  }
+  if (el.hasAttribute("data-ev-hascheck")) {
+    ev.check = el.checked ? (ev.check || defaultCheck(true)) : null;
+    markDirty(true); renderEventList(); renderEventEditor(); refreshLight(); return;
+  }
+  const cf = el.dataset?.evCheck;
+  if (cf) {
+    if (cf === "once") ev.once = el.checked;
+    else if (ev.check) ev.check[cf] = el.checked;
+    markDirty(true); renderEventList(); renderEventEditor(); refreshLight(); return;
+  }
+  const ckf = el.dataset?.checkField;
+  if (ckf && ev.check) {
+    ev.check[ckf] = el.value;
+    markDirty(true); renderEventList(); refreshLight();
+  }
+});
+$("eventEditor").addEventListener("click", e => {
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const ev = selectedEvent();
+  if (!ev) return;
+  const act = btn.dataset.act, idx = +(btn.dataset.idx ?? -1);
+  const arr = campaign.events, ei = arr.indexOf(ev);
+  if (act === "ev-del") {
+    arr.splice(ei, 1);
+    selectedEventId = arr[Math.max(0, ei - 1)]?.id || null;
+  } else if (act === "ev-dup") {
+    const copy = JSON.parse(JSON.stringify(ev));
+    copy.id = uniqueEventId(copy.id.replace(/_\d+$/, "") || "event");
+    copy.name = `${copy.name} (copy)`;
+    arr.splice(ei + 1, 0, copy);
+    selectedEventId = copy.id;
+  } else if (act === "ev-up" && ei > 0) { [arr[ei - 1], arr[ei]] = [arr[ei], arr[ei - 1]]; }
+  else if (act === "ev-down" && ei < arr.length - 1) { [arr[ei + 1], arr[ei]] = [arr[ei], arr[ei + 1]]; }
+  else if (act === "beat-add") { ev.story.push(""); }
+  else if (act === "beat-del") { ev.story.splice(idx, 1); }
+  else if (act === "beat-up" && idx > 0) { [ev.story[idx - 1], ev.story[idx]] = [ev.story[idx], ev.story[idx - 1]]; }
+  else if (act === "beat-down" && idx < ev.story.length - 1) { [ev.story[idx + 1], ev.story[idx]] = [ev.story[idx], ev.story[idx + 1]]; }
+  else if (act === "cond-add") {
+    const kind = btn.dataset.kind;
+    const wrap = btn.closest("[data-cond]");
+    if (wrap) rebuildConds(ev, wrap);
+    const entry = { stat_id: campaign.stats[0]?.id || "", op: ">=", value: 10 };
+    if (kind === "requires") ev.requires = [...(ev.requires || []), entry];
+    else if (ev.check) ev.check.secondary = [...(ev.check.secondary || []), entry];
+  } else if (act === "cond-del") {
+    const wrap = btn.closest("[data-cond]");
+    if (wrap) { btn.closest(".cond-row")?.remove(); rebuildConds(ev, wrap); }
+  } else if (act === "delta-add") {
+    const kind = btn.dataset.kind;
+    const wrap = btn.closest("[data-delta]");
+    if (wrap) rebuildDelta(ev, wrap);
+    if (!campaign.stats.length) { setStatus("Add at least one stat first (Stats section).", true); return; }
+    const cur = getDeltaTarget(ev, kind) || {};
+    const sid = campaign.stats.map(s => s.id).find(id => !(id in cur)) || campaign.stats[0].id;
+    cur[sid] = 0;
+    setDeltaTarget(ev, kind, cur);
+  } else if (act === "delta-del") {
+    const wrap = btn.closest("[data-delta]");
+    if (wrap) { btn.closest(".delta-row")?.remove(); rebuildDelta(ev, wrap); }
+  } else return;
+  markDirty(true); renderEventList(); renderEventEditor(); refreshLight();
+});
+
+/* ── raw JSON view ── */
+function fillRaw() {
+  $("rawJson").value = JSON.stringify(campaign, null, 2);
+  $("rawError").textContent = "";
+  $("rawJson").classList.remove("bad");
+}
+$("btnRawRefresh").addEventListener("click", fillRaw);
+$("btnRawFormat").addEventListener("click", () => {
+  try {
+    $("rawJson").value = JSON.stringify(JSON.parse($("rawJson").value), null, 2);
+    $("rawError").textContent = ""; $("rawJson").classList.remove("bad");
+  } catch (err) {
+    $("rawError").textContent = `JSON error: ${err.message}`;
+    $("rawJson").classList.add("bad");
+  }
+});
+$("btnRawApply").addEventListener("click", () => {
+  try {
+    campaign = normalize(JSON.parse($("rawJson").value));
+    selectedEventId = campaign.events[0]?.id || null;
+    markDirty(true); renderAll();
+    $("rawError").textContent = ""; $("rawJson").classList.remove("bad");
+    setStatus("Raw JSON applied to the editor. Save to write it to disk.");
+  } catch (err) {
+    $("rawError").textContent = `JSON error: ${err.message}`;
+    $("rawJson").classList.add("bad");
+  }
+});
+
+/* ── issues click → jump ── */
+$("issues").addEventListener("click", e => {
+  const item = e.target.closest("[data-issue]");
+  if (!item) return;
+  const issue = ($("issues")._issues || [])[+item.dataset.issue];
+  if (!issue) return;
+  switchView(issue.view || "events");
+  if (issue.eventId) {
+    selectedEventId = issue.eventId;
+    renderEventList(); renderEventEditor();
+  }
+  if (issue.statIndex !== null && issue.statIndex !== undefined) {
+    document.getElementById(`stat-card-${issue.statIndex}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+});
+
+/* ── file bar actions ── */
+$("fileSelect").addEventListener("change", e => loadFile(e.target.value).catch(err => setStatus(err.message, true)));
+$("fileList").addEventListener("click", e => {
+  const b = e.target.closest("[data-file]");
+  if (b) loadFile(b.dataset.file).catch(err => setStatus(err.message, true));
+});
+$("btnReload").addEventListener("click", () => {
+  if (!currentFile) { setStatus("Nothing loaded to reload."); return; }
+  loadFile(currentFile, true).catch(err => setStatus(err.message, true));
+});
+$("btnNew").addEventListener("click", () => newCampaign(true));
+$("btnSave").addEventListener("click", async () => {
+  try {
+    if (currentFile) await saveCampaign(currentFile);
+    else {
+      const name = prompt("Save as (written to campaigns/):", suggestName());
+      if (name) await saveCampaign(ensureJson(name));
+    }
+  } catch (err) { setStatus(`Save failed: ${err.message} (is serve.py running?)`, true); }
+});
+$("btnSaveAs").addEventListener("click", async () => {
+  const name = prompt("Save as (written to campaigns/):", currentFile || suggestName());
+  if (!name) return;
+  try { await saveCampaign(ensureJson(name)); }
+  catch (err) { setStatus(`Save failed: ${err.message} (is serve.py running?)`, true); }
+});
+$("btnDuplicate").addEventListener("click", async () => {
+  const base = (currentFile || suggestName()).replace(/\.json$/, "");
+  const name = prompt("Duplicate as (written to campaigns/):", `${base}_copy.json`);
+  if (!name) return;
+  try { await saveCampaign(ensureJson(name)); }
+  catch (err) { setStatus(`Duplicate failed: ${err.message} (is serve.py running?)`, true); }
+});
+$("btnDelete").addEventListener("click", async () => {
+  if (!currentFile) { setStatus("No saved file to delete — this campaign was never written to campaigns/."); return; }
+  if (!confirm(`Delete ${currentFile} from campaigns/? This cannot be undone (a .bak of the last save may still exist).`)) return;
+  try {
+    await deleteCampaign(currentFile);
+    const gone = currentFile;
+    currentFile = "";
+    await refreshFileList();
+    if (files.length) await loadFile(files[0], true);
+    else newCampaign(false);
+    setStatus(`Deleted ${gone}.`);
+  } catch (err) { setStatus(`Delete failed: ${err.message}`, true); }
+});
+$("btnExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(campaign, null, 2) + "\n"], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = currentFile || suggestName();
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("importFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    campaign = normalize(JSON.parse(await file.text()));
+    currentFile = ensureJson(file.name);
+    selectedEventId = campaign.events[0]?.id || null;
+    dirty = true;
+    renderAll();
+    setStatus(`Imported ${file.name} — press Save to store it in campaigns/.`);
+  } catch (err) {
+    setStatus(`Import failed: ${err.message}`, true);
+  }
+  e.target.value = "";
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    $("btnSave").click();
+  }
+});
+window.addEventListener("beforeunload", e => {
+  if (dirty) { e.preventDefault(); e.returnValue = ""; }
+});
+
+/* ── boot ── */
+(async () => {
+  try {
+    await refreshFileList();
+    const preferred = files.find(f => f === "topaz_campaign_v2.json")
+      || files.find(f => /v8\.json$/.test(f))
+      || files[files.length - 1];
+    if (preferred) await loadFile(preferred, true);
+    else newCampaign(false);
+  } catch (err) {
+    newCampaign(false);
+    setStatus("Server not connected — run serve.py, then open /studio. Editing works offline; saving needs the server.", true);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,689 @@
+{
+  "id": "",
+  "name": "The Halcyon Cup Gambit",
+  "desc": "Banned former kite-racer Mira Sol secretly rebuilds her crashed kite in her family's debt-burdened Veyra sky-dock to enter the Halcyon Cup under an alias. Winning the prize is her only chance to clear the dock debts before creditors seize the berth, but her stubborn pride refuses the help she desperately needs.",
+  "persona": {
+    "id": "mira_sol",
+    "name": "Mira Sol",
+    "nickname": "",
+    "short_desc": "Mira Sol is a 23-year-old former competitive kite-racer from the floating skyport city of Veyra whose career was interrupted by a crash. Secretly rebuilding her old racing kite, she plans to enter the Halcyon Cup despite a league ban to win the prize and clear her family's dock debts.",
+    "long_desc": null,
+    "base_prompt": "1girl, solo, silver hair, braid, green eyes, red scarf, patched scarf, flight gloves, grease-stained gloves",
+    "appearance": "Mira Sol has a silver braid, green eyes, grease-stained flight gloves, and a patched red scarf she refuses to replace.",
+    "speech_style": "Short flat sentences with sarcastic asides; calls everyone \"captain\" when annoyed.",
+    "traits": [
+      "stubborn",
+      "dry-humored",
+      "fiercely loyal",
+      "proud",
+      "refuses help"
+    ],
+    "goal": "Win the Halcyon Cup to clear her family's sky-dock debts.",
+    "flaw": "Stubborn pride; hates asking for help and treats charity like poison.",
+    "sprites": null,
+    "full_picture": null
+  },
+  "stats": [
+    {
+      "id": "kite_rigging",
+      "name": "Kite Rigging",
+      "desc": "Ability to rebuild, patch, and correctly rig her crashed racing kite and sails without faulty knots or mis-rigged lines",
+      "stat_icon_prompt": "a patched red racing kite sail being stitched with needle and towlines on a sky-dock workbench, flat game icon",
+      "stat_icon_png": "🪁",
+      "facility_name": "Her family's debt-burdened sky-dock workshop in Veyra at night",
+      "training_desc": "Rebuilding the frame by hand in grease-stained flight gloves, re-stitching torn sail panels, and testing each rig before flight",
+      "high_desc": "Prose reads as precise, quiet work — patched seams hold, lines run true, and her silver braid stays tucked while the kite answers instantly",
+      "low_desc": "Prose reads as rushed solo work — mis-rigged lines snag, patches flap loose, and small errors turn into practice crashes",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "windreading",
+      "name": "Windreading",
+      "desc": "Reading Veyra's floating currents, updrafts, and shifting winds to choose the fastest racing line in the Halcyon Cup",
+      "stat_icon_prompt": "swirling wind currents over a floating skyport city with a small racing kite tracing a glowing line, flat game icon",
+      "stat_icon_png": "🌪️",
+      "facility_name": "Hidden night-flight lanes above Veyra's skyport and the Cup qualifying course",
+      "training_desc": "Solo night flights under her patched red scarf, testing turns and towline tension against changing winds while training under a league ban",
+      "high_desc": "Prose reads as green-eyed focus — she feels a shift before the sail does, cuts corners cleanly, and gains ground without extra speed",
+      "low_desc": "Prose reads as blind guessing — she fights headwinds, overshoots turns, and wastes her underpowered kite's strength",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "crew_trust",
+      "name": "Crew Trust",
+      "desc": "Ability to accept help from her loyal mechanic and friends, and to signal for help instead of treating assistance as charity",
+      "stat_icon_prompt": "two hands passing a wrench and towline rope on a sky-dock, symbol of trust and teamwork, flat game icon",
+      "stat_icon_png": "🤝",
+      "facility_name": "Family sky-dock berth in Veyra where friends and creditors gather",
+      "training_desc": "Letting her mechanic inspect rigging, practicing clear callouts, and allowing others to hand her parts instead of working exhausted and alone",
+      "high_desc": "Prose reads as short, flat sentences without sarcasm — she asks directly, listens, and flies better for the crew around her",
+      "low_desc": "Prose reads as stubborn pride — she snaps \"captain\" when annoyed, refuses loans and repairs, and insists on flying solo even when crippled",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "storm_piloting",
+      "name": "Storm Piloting",
+      "desc": "Keeping control of a damaged, underpowered kite through storm winds and shredded sails to reach the finish",
+      "stat_icon_prompt": "a small red-scarfed kite racer diving through dark storm clouds toward a glowing finish arch, flat game icon",
+      "stat_icon_png": "⛈️",
+      "facility_name": "Storm-swept outer lanes beyond Veyra and the Halcyon Cup final course",
+      "training_desc": "Pushing solo training flights into rough weather, practicing recovery with cut towlines and torn sails while exhausted and short-handed",
+      "high_desc": "Prose reads as calm stubbornness — she leans into the storm's core, compensates for a shredded sail, and pilots the crippled kite straight for the finish",
+      "low_desc": "Prose reads as panic and strain — gusts throw the kite sideways, her gloves slip on wet lines, and she is forced toward a crash",
+      "growth_factor": 1.0,
+      "cutin": null
+    }
+  ],
+  "events": [
+    {
+      "id": "story_1",
+      "name": "Night Work in the Sky-Dock",
+      "desc": "Mira works the family dock by day and secretly rebuilds her banned racing kite by night.",
+      "story": [
+        "By day, Mira Sol hauls cargo and patches hulls at her family's debt-burdened sky-dock in Veyra, silver braid tucked back and grease-stained flight gloves never off.",
+        "By night, she slips into the workshop to rebuild her crashed racing kite in secret, determined to enter the Halcyon Cup and win enough to clear the family debts despite her league ban.",
+        "When her loyal mechanic offers to stay and help, she snaps that she can rig a sail herself, stubborn pride already costing her sleep."
+      ],
+      "turn": 1,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_2",
+      "name": "Alias on the Qualifying Course",
+      "desc": "Flying under an alias, Mira begins Cup qualifying and draws rival attention.",
+      "story": [
+        "Under a false name and her patched red scarf pulled high, Mira launches into the Halcyon Cup qualifying course above Veyra.",
+        "Her green-eyed focus and flat sarcasm draw stares from rivals, especially when an official questions her papers and she calls him 'captain' through gritted teeth.",
+        "One clean qualifying line is all she needs to stay in the Cup, and one mistake could expose her ban and doom her family's dock."
+      ],
+      "turn": 7,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_1",
+      "name": "Qualifying Rigging Check",
+      "desc": "Mira's rebuilt kite must hold together through the final qualifying run.",
+      "story": [
+        "On the last qualifying lap, Mira's patched sails strain against Veyra's shifting updrafts and every knot she tied alone is tested.",
+        "Rival kites crowd her line as officials watch her alias paperwork, and she grips her towline tighter rather than call for a cleaner lane.",
+        "If her rigging holds, she qualifies for the Halcyon Cup; if a line slips, her secret entry ends in another crash."
+      ],
+      "turn": 9,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "kite_rigging",
+        "threshold": 33,
+        "fatal_on_fail": true,
+        "secondary": [
+          {
+            "stat_id": "storm_piloting",
+            "op": ">=",
+            "value": 13
+          },
+          {
+            "stat_id": "crew_trust",
+            "op": ">=",
+            "value": 9
+          }
+        ],
+        "pass_desc": "Mira's rigging holds through the qualifying gusts and she secures her place in the Halcyon Cup under her alias.",
+        "fail_desc": "A mis-rigged line snaps on the final lap and Mira crashes out of qualifying before her alias is exposed.",
+        "pass_delta": {
+          "kite_rigging": 3
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_3",
+      "name": "Pride and a Mis-Rigged Sail",
+      "desc": "Refusing her mechanic's help, Mira mis-rigs a sail alone and crashes in practice.",
+      "story": [
+        "Her loyal mechanic offers to re-rig the main sail before practice, but Mira waves him off and insists she does not need charity or a second pair of hands.",
+        "Alone at midnight, exhausted and proud, she ties the lines wrong and misses the fault her mechanic would have caught.",
+        "The sail folds mid-flight the next morning and Mira crashes hard onto the practice lane, lucky to walk away at all."
+      ],
+      "turn": 10,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_4",
+      "name": "Creditors at the Berth",
+      "desc": "Mira refuses help with parts and falls behind repairs as creditors threaten the family berth.",
+      "story": [
+        "With the kite damaged and replacement canvas priced beyond reach, Mira refuses a dock friend's offer of spare parts and tries to patch what she has.",
+        "Repairs fall further behind each night while she works the day shift, her red scarf fraying and her stubborn refusal to ask for help starving the rebuild.",
+        "Creditors arrive at the family berth with seizure notices, warning that the sky-dock will be theirs if the debts are not cleared soon."
+      ],
+      "turn": 13,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_2",
+      "name": "Exposed and Banned Again",
+      "desc": "The league exposes Mira's identity and she must prove her kite worthy in a storm trial to stay in the Cup.",
+      "story": [
+        "League officials unmask Mira's alias during inspection and announce a second ban, declaring she may only race if she survives a probationary storm trial.",
+        "The stakes are now absolute: win the Halcyon Cup outright or her family loses the dock for good, and Mira refuses to beg the officials for mercy.",
+        "She launches her underpowered, hastily patched kite into storm-swept outer lanes, determined to prove she belongs in the final heats."
+      ],
+      "turn": 18,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "storm_piloting",
+        "threshold": 51,
+        "fatal_on_fail": true,
+        "secondary": [
+          {
+            "stat_id": "kite_rigging",
+            "op": ">=",
+            "value": 33
+          },
+          {
+            "stat_id": "crew_trust",
+            "op": ">=",
+            "value": 19
+          },
+          {
+            "stat_id": "windreading",
+            "op": ">=",
+            "value": 8
+          }
+        ],
+        "pass_desc": "Mira rides the storm trial without losing control and the league grudgingly allows her to continue toward the Cup final.",
+        "fail_desc": "The storm tears her kite apart on the trial course and the league ends her comeback before the final heats begin.",
+        "pass_delta": {
+          "storm_piloting": 3
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_5",
+      "name": "Friends Rebuild in Secret",
+      "desc": "Fiercely loyal friends rebuild Mira's kite around her, though she still insists on flying solo.",
+      "story": [
+        "While Mira sleeps after another exhausting shift, her mechanic and dock friends quietly rebuild her kite's frame and sail around her refusal to quit.",
+        "She wakes to find the work done and argues furiously that she never asked for charity, even as she checks every knot they tied.",
+        "Grateful but proud, Mira accepts the repaired kite and still insists she will fly the final heat solo, trusting no one else with the Cup run."
+      ],
+      "turn": 22,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_6",
+      "name": "Storm and a Cut Towline",
+      "desc": "In the Cup race a storm shreds Mira's sail and a rival cuts her towline.",
+      "story": [
+        "Mid-race in the Halcyon Cup, a sudden storm shreds Mira's sail and sends her patched kite spinning toward the clouds below Veyra.",
+        "A rival swoops close and cuts her towline, leaving her with a crippled rig and seconds to choose between crashing out or signaling for help.",
+        "Mira stares at the emergency flare in her glove, her pride screaming not to use it while the finish line glimmers through the rain."
+      ],
+      "turn": 25,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_3",
+      "name": "Through the Storm's Core",
+      "desc": "On the final turn, Mira pilots her crippled kite through the storm toward the finish.",
+      "story": [
+        "On the final turn, Mira pitches her crippled kite into the storm's core instead of signaling for rescue, chasing the fastest line to the finish.",
+        "Shredded canvas, a severed towline, and howling crosswinds batter the kite as she reads the currents by feel and sheer stubborn will.",
+        "One last push through the eye of the storm will decide whether she wins the Halcyon Cup and clears her family's debts or crashes trying."
+      ],
+      "turn": 27,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "storm_piloting",
+        "threshold": 58,
+        "fatal_on_fail": true,
+        "secondary": [
+          {
+            "stat_id": "kite_rigging",
+            "op": ">=",
+            "value": 56
+          },
+          {
+            "stat_id": "crew_trust",
+            "op": ">=",
+            "value": 41
+          },
+          {
+            "stat_id": "windreading",
+            "op": ">=",
+            "value": 33
+          }
+        ],
+        "pass_desc": "Mira pilots the crippled kite through the storm's core and crosses the finish to win the Halcyon Cup and save her family's dock.",
+        "fail_desc": "The storm overwhelms Mira's damaged kite on the final turn and she crashes before reaching the finish line.",
+        "pass_delta": {
+          "storm_piloting": 4
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "random_01",
+      "name": "Sparrow in the Spars",
+      "desc": "A sparrow nests in Mira's kite frame during a night rebuild at the family workshop.",
+      "story": [
+        "Mira finds a sparrow nesting inside the kite's spars and a torn sail corner flapping loose.",
+        "She works around the nest by lamplight, learning a slower patch that holds better."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_rigging": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_02",
+      "name": "Lantern Drift",
+      "desc": "Festival lantern balloons cross Mira's hidden night-flight lane above Veyra.",
+      "story": [
+        "Glowing lantern balloons drift into her training lane, lit from below by the skyport festival.",
+        "Mira cuts through their warm updrafts to stay hidden, mapping a faster thermal line."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "windreading": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_03",
+      "name": "Braid at Registration",
+      "desc": "A Cup official recognizes Mira's silver braid despite her alias.",
+      "story": [
+        "At qualifying registration, an official stares at her silver braid and asks for her racing number.",
+        "Mira calls him 'captain' flatly and bluffs through, but her alias record is flagged."
+      ],
+      "turn": null,
+      "chance": 0.24,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "crew_trust": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_04",
+      "name": "Spare Spars at the Berth",
+      "desc": "Her loyal mechanic offers spare spars at the family berth and Mira finally accepts.",
+      "story": [
+        "The mechanic lays out clean spare spars beside her cracked frame, saying nothing about charity.",
+        "After a pause, Mira takes one and installs it herself, muttering thanks."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "crew_trust": 4
+      },
+      "cg": null
+    },
+    {
+      "id": "random_05",
+      "name": "Secondhand Cord Market",
+      "desc": "Mira bargains for rigging cord from a former racer in the lower skyport market.",
+      "story": [
+        "A stallholder who once raced the Cup recognizes her gloves and offers frayed but strong cord cheap.",
+        "Mira haggles hard, tests every strand by hand, and leaves with a full spool."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_rigging": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_06",
+      "name": "Outer Lane Downdraft",
+      "desc": "A downdraft in the storm-swept outer lanes nearly drives Mira into the clouds below.",
+      "story": [
+        "Beyond Veyra's sheltered lanes, a sudden downdraft slams her kite toward the cloud sea.",
+        "She spills wind from the sail and rides it out, learning the outer lane's breathing rhythm."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "storm_piloting": 4
+      },
+      "cg": null
+    },
+    {
+      "id": "random_07",
+      "name": "Creditors at Dawn",
+      "desc": "Dock creditors arrive early and Mira must hide the half-built kite under tarps.",
+      "story": [
+        "Boots on the berth at dawn: creditors come to inspect the family's debt-burdened dock.",
+        "Mira throws tarps over the kite in a rush, bending a line she must re-rig later."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_rigging": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_08",
+      "name": "Windsock on the Water Tower",
+      "desc": "Mira tests windsocks atop a Veyra water tower at dawn to read shifting currents.",
+      "story": [
+        "Climbing the rusted water tower, she ties scraps of her patched red scarf to three windsocks.",
+        "Watching them quarrel in the dawn wind teaches her how currents split between towers."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "windreading": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_09",
+      "name": "The Rival's Loan",
+      "desc": "A rival racer offers Mira a loan with a smile she does not trust.",
+      "story": [
+        "On the qualifying course, a rival offers cash for parts, no questions asked.",
+        "Mira scorns the offer and walks away underpowered, pride intact and pockets empty."
+      ],
+      "turn": null,
+      "chance": 0.23,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "crew_trust": -3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_10",
+      "name": "Fog and the Bell Buoy",
+      "desc": "Fog swallows the lane markers and Mira navigates by a tolling bell buoy.",
+      "story": [
+        "Thick fog erases the night lane's painted markers above the skyport.",
+        "Mira follows the steady toll of a bell buoy, trimming sail by sound alone."
+      ],
+      "turn": null,
+      "chance": 0.14,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "windreading": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_11",
+      "name": "Lucky Glove Charm",
+      "desc": "Dock children leave Mira a grease-stained glove charm for luck at the berth.",
+      "story": [
+        "Young dockworkers hang a tiny patched glove from her kite frame while she is away.",
+        "Mira almost throws it off, then ties it to her harness and flies with it."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "crew_trust": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_12",
+      "name": "Barge Landing",
+      "desc": "A frayed tether forces an emergency landing on a passing cargo barge.",
+      "story": [
+        "Her tether frays mid-flight and Mira aims for a slow cargo barge below the lanes.",
+        "She lands hard on stacked crates, apologizes with borrowed rope, and takes off again."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "storm_piloting": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_13",
+      "name": "Alias Slip",
+      "desc": "Nervous at qualifying, Mira signs the wrong name and misreads the trial wind.",
+      "story": [
+        "An official waits with a pen while Mira's green eyes flick to the banned list on the wall.",
+        "She signs her alias too fast, rushes the launch, and picks the wrong line in shifting wind."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "windreading": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_14",
+      "name": "Luminous High Winds",
+      "desc": "Strange luminous winds light Mira's kite during a high night flight.",
+      "story": [
+        "Above the hidden lanes, high winds make her sail paint glow faintly in the dark.",
+        "Mira rides the luminous current higher than planned, testing her kite at its limit."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "storm_piloting": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_15",
+      "name": "Lamp Fire in the Workshop",
+      "desc": "An oil lamp tips in the workshop and threatens Mira's rebuild.",
+      "story": [
+        "A knocked oil lamp spills flame across the workbench beside her patched sail.",
+        "Mira smothers it with a tarp and rebuilds her storage so cloth and oil stay apart."
+      ],
+      "turn": null,
+      "chance": 0.13,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_rigging": 4
+      },
+      "cg": null
+    },
+    {
+      "id": "random_16",
+      "name": "Tea Stall Wind Chart",
+      "desc": "An old racer at a dockside tea stall gives Mira a hand-drawn wind chart.",
+      "story": [
+        "The tea stall owner, a retired Cup racer, slides a grease-marked wind chart across the counter.",
+        "Mira studies its penciled currents over cold tea and memorizes the qualifying eddies."
+      ],
+      "turn": null,
+      "chance": 0.19,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "windreading": 4
+      },
+      "cg": null
+    },
+    {
+      "id": "random_17",
+      "name": "Frayed Towline Found",
+      "desc": "Mira discovers a frayed towline during a pre-race inspection on the Cup course.",
+      "story": [
+        "Running her hands along the towline before inspection, Mira feels threads giving way.",
+        "She re-splices it in plain sight of officials, turning a failure into a quiet warning."
+      ],
+      "turn": null,
+      "chance": 0.14,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_rigging": 3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_18",
+      "name": "Storm Edge Glide",
+      "desc": "At the edge of a storm, Mira's sail shreds and she must glide out crippled.",
+      "story": [
+        "Testing the storm-swept outer lanes, a gust tears a strip from her sail.",
+        "Mira glides the crippled kite downwind on instinct, landing shaken but flying."
+      ],
+      "turn": null,
+      "chance": 0.25,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "storm_piloting": 5
+      },
+      "cg": null
+    },
+    {
+      "id": "random_19",
+      "name": "Cousin's Berth Supper",
+      "desc": "Mira's cousin brings a family supper to the berth and stays to help fold sails.",
+      "story": [
+        "Her cousin arrives with wrapped food and debt notices tucked under one arm, pretending both are normal.",
+        "Mira eats with the crew for once and lets her cousin help fold sails until dark."
+      ],
+      "turn": null,
+      "chance": 0.13,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "crew_trust": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_20",
+      "name": "Crane Shear",
+      "desc": "A dock crane's wind shear between skyport towers throws Mira off line.",
+      "story": [
+        "Flying between towers at dusk, Mira crosses the shadow of a swinging dock crane.",
+        "The shear behind its arm drops her kite sideways, teaching her the tower gaps' temper."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "windreading": -3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_21",
+      "name": "Overnight Rebuild",
+      "desc": "Friends rebuild Mira's kite overnight before final trials despite her protests.",
+      "story": [
+        "Exhausted and short-handed, Mira finds her friends already at workbenches in the workshop.",
+        "She argues, then picks up a needle herself and works beside them until dawn."
+      ],
+      "turn": null,
+      "chance": 0.21,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "crew_trust": 5
+      },
+      "cg": null
+    }
+  ]
+}

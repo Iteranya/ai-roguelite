@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Roguelite — Terminal</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    background: #121218; color: #e8e6df;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  h1 { font-size: 1.35rem; margin: 0 0 2px; }
+  .sub { color: #9a97a3; margin: 0 0 14px; font-size: .92rem; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 14px; max-width: 1100px; margin: 0 auto; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+  .panel {
+    background: #1c1c24; border: 1px solid #33333f; border-radius: 10px;
+    padding: 14px;
+  }
+  .panel h2 { font-size: .95rem; margin: 0 0 10px; color: #c9a35c; letter-spacing: .04em; text-transform: uppercase; }
+  .bar-outer { height: 8px; background: #2c2c38; border-radius: 4px; margin: 3px 0 10px; overflow: hidden; }
+  .bar-inner { height: 100%; background: #c9a35c; width: 0%; transition: width .3s; }
+  .energy-inner { background: #7fb069; }
+  .stat { margin-bottom: 8px; }
+  .stat-name { display: flex; justify-content: space-between; font-size: .92rem; }
+  .stat-level { color: #c9a35c; font-weight: 600; }
+  .next-gate { margin-top: 12px; padding-top: 10px; border-top: 1px solid #33333f; font-size: .9rem; color: #e0b56a; }
+  #log {
+    height: 430px; overflow-y: auto; font-size: .94rem; line-height: 1.45;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ev-title { font-weight: 700; color: #e8c87a; margin-top: 6px; }
+  .ev-desc { color: #b8b5c0; font-size: .9rem; }
+  .beat { margin-left: 12px; color: #d8d5cc; }
+  .check-pass { color: #8fd18f; }
+  .check-fail { color: #e88a8a; }
+  .delta { color: #9db8e8; margin-left: 12px; }
+  .sys { color: #9a97a3; font-style: italic; }
+  .narrate-line { color: #d8c690; font-style: italic; }
+  #narrateStatus { color: #e8c87a; font-size: .88rem; min-height: 1.2em; margin-bottom: 8px; }
+  #narrateStatus:not(:empty)::after { content: " …"; animation: narratepulse 1s ease-in-out infinite; }
+  @keyframes narratepulse { 50% { opacity: .35; } }
+  .cfg-label { display: block; font-size: .85rem; color: #9a97a3; margin: 8px 0 2px; }
+  .cfg-input {
+    width: 100%; background: #12121a; color: #e8e6df; border: 1px solid #444455;
+    border-radius: 6px; padding: 6px 8px; font-size: .9rem; margin-top: 2px;
+  }
+  #actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  button {
+    background: #262633; color: #e8e6df; border: 1px solid #444455;
+    border-radius: 8px; padding: 10px 14px; font-size: .95rem; cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #34344a; border-color: #c9a35c; }
+  button:disabled { opacity: .35; cursor: default; }
+  button .fac { display: block; font-size: .72rem; color: #9a97a3; margin-top: 2px; max-width: 240px; }
+  #endbanner {
+    display: none; margin-top: 14px; padding: 16px; border-radius: 10px;
+    text-align: center; font-size: 1.1rem; font-weight: 700;
+  }
+  #endbanner.win { display: block; background: #22301f; border: 1px solid #7fb069; }
+  #endbanner.lose { display: block; background: #331f1f; border: 1px solid #c05c5c; }
+  #storyBrowser {
+    position: fixed; inset: 0; background: rgba(8, 8, 12, .82); z-index: 50;
+    overflow-y: auto; padding: 18px;
+  }
+  #storyBrowser[hidden] { display: none; }
+  .story-box { max-width: 860px; margin: 0 auto; }
+  .story-item { border-top: 1px solid #33333f; padding: 10px 2px; }
+  .story-badge {
+    display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 7px; border-radius: 999px; margin-right: 6px; vertical-align: middle;
+  }
+  .badge-story { background: #2b3a2f; color: #9fd3a8; }
+  .badge-gate { background: #3d2b2b; color: #efa9a9; }
+  .badge-random { background: #2b3242; color: #a9c2ef; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div>
+    <h1 id="title">AI Roguelite</h1>
+    <p class="sub" id="subtitle"></p>
+    <div class="panel">
+      <h2 id="turnlabel">Turn 1</h2>
+      <div>Energy <span id="energytxt"></span></div>
+      <div class="bar-outer"><div class="bar-inner energy-inner" id="energybar"></div></div>
+      <div style="margin-bottom:12px;">Mood: <b id="moodtxt"></b></div>
+      <label style="display:block;margin-bottom:12px;font-size:.9rem;color:#9a97a3;">
+        <input type="checkbox" id="narrateToggle" checked> AI narration
+        <span class="sys">(needs serve.py)</span>
+      </label>
+      <div id="narrateStatus" role="status" aria-live="polite"></div>
+      <div style="border-top:1px solid #33333f;margin-top:4px;padding-top:8px;">
+        <b style="color:#c9a35c;font-size:.9rem;">AI PROVIDER</b>
+        <label class="cfg-label">Preset
+          <select id="providerPreset" class="cfg-input">
+            <option value="stealth">Stealth (fast)</option>
+            <option value="openrouter">OpenRouter (free)</option>
+            <option value="openai">OpenAI</option>
+            <option value="ollama">Ollama (local)</option>
+            <option value="kobold">KoboldCpp (local)</option>
+            <option value="google">Google AI Studio</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </label>
+        <label class="cfg-label">Base URL
+          <input id="providerBase" class="cfg-input" spellcheck="false">
+        </label>
+        <label class="cfg-label">Model
+          <input id="providerModel" class="cfg-input" spellcheck="false">
+        </label>
+        <label class="cfg-label">API key (blank = keep current)
+          <input id="providerKey" class="cfg-input" type="password" autocomplete="off" placeholder="leave blank to keep saved key">
+        </label>
+        <label class="cfg-label" style="margin-top:6px;">
+          <input type="checkbox" id="providerClearKey"> clear saved key
+        </label>
+        <button id="providerApply" style="margin-top:8px;">Apply provider</button>
+        <div id="providerStatus" class="sys" style="margin-top:8px;font-size:.85rem;"></div>
+      </div>
+      <label class="cfg-label">Campaign
+        <select id="campaignSelect" class="cfg-input"></select>
+      </label>
+      <button id="storyBrowserBtn" style="width:100%;margin:2px 0 10px;">Story Browser</button>
+      <a href="/studio" style="display:block;text-align:center;width:100%;margin:2px 0 10px;background:#262633;color:#e8e6df;border:1px solid #444455;border-radius:8px;padding:10px 14px;font-size:.95rem;text-decoration:none;">Campaign Studio</a>
+      <button id="startBtn" style="width:100%;margin:2px 0 10px;background:#3a3320;border-color:#c9a35c;font-weight:700;">Start Run</button>
+      <div id="campaignStatus" class="sys" style="font-size:.85rem;margin-bottom:8px;"></div>
+      <div id="stats"></div>
+      <div class="next-gate" id="nextgate"></div>
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <div id="log"></div>
+      <div id="actions"></div>
+      <div id="endbanner"></div>
+    </div>
+  </div>
+</div>
+
+<div id="storyBrowser" hidden>
+  <div class="panel story-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <b style="font-size:1.05rem;">Story Browser <span class="sys" id="storyBrowserFor"></span></b>
+      <button id="storyClose">Close</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <select id="storyFilter" class="cfg-input" style="width:auto;flex:0 0 170px;">
+        <option value="all">All events</option>
+        <option value="story">Scheduled story</option>
+        <option value="gate">Gates</option>
+        <option value="random">Random pool</option>
+      </select>
+      <input id="storySearch" class="cfg-input" style="flex:1;min-width:180px;" placeholder="Search name, beats, stats…">
+    </div>
+    <div id="storyList" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<script>
+let CAMPAIGN = {"id": "", "name": "The Halcyon Cup Gambit", "desc": "Banned former kite-racer Mira Sol secretly rebuilds her crashed kite in her family's debt-burdened Veyra sky-dock to enter the Halcyon Cup under an alias. Winning the prize is her only chance to clear the dock debts before creditors seize the berth, but her stubborn pride refuses the help she desperately needs.", "persona": {"id": "mira_sol", "name": "Mira Sol", "nickname": "", "short_desc": "Mira Sol is a 23-year-old former competitive kite-racer from the floating skyport city of Veyra whose career was interrupted by a crash. Secretly rebuilding her old racing kite, she plans to enter the Halcyon Cup despite a league ban to win the prize and clear her family's dock debts.", "long_desc": null, "base_prompt": "1girl, solo, silver hair, braid, green eyes, red scarf, patched scarf, flight gloves, grease-stained gloves", "appearance": "Mira Sol has a silver braid, green eyes, grease-stained flight gloves, and a patched red scarf she refuses to replace.", "speech_style": "Short flat sentences with sarcastic asides; calls everyone \"captain\" when annoyed.", "traits": ["stubborn", "dry-humored", "fiercely loyal", "proud", "refuses help"], "goal": "Win the Halcyon Cup to clear her family's sky-dock debts.", "flaw": "Stubborn pride; hates asking for help and treats charity like poison.", "sprites": null, "full_picture": null}, "stats": [{"id": "kite_rigging", "name": "Kite Rigging", "desc": "Ability to rebuild, patch, and correctly rig her crashed racing kite and sails without faulty knots or mis-rigged lines", "stat_icon_prompt": "a patched red racing kite sail being stitched with needle and towlines on a sky-dock workbench, flat game icon", "stat_icon_png": "🪁", "facility_name": "Her family's debt-burdened sky-dock workshop in Veyra at night", "training_desc": "Rebuilding the frame by hand in grease-stained flight gloves, re-stitching torn sail panels, and testing each rig before flight", "high_desc": "Prose reads as precise, quiet work — patched seams hold, lines run true, and her silver braid stays tucked while the kite answers instantly", "low_desc": "Prose reads as rushed solo work — mis-rigged lines snag, patches flap loose, and small errors turn into practice crashes", "growth_factor": 1.0, "cutin": null}, {"id": "windreading", "name": "Windreading", "desc": "Reading Veyra's floating currents, updrafts, and shifting winds to choose the fastest racing line in the Halcyon Cup", "stat_icon_prompt": "swirling wind currents over a floating skyport city with a small racing kite tracing a glowing line, flat game icon", "stat_icon_png": "🌪️", "facility_name": "Hidden night-flight lanes above Veyra's skyport and the Cup qualifying course", "training_desc": "Solo night flights under her patched red scarf, testing turns and towline tension against changing winds while training under a league ban", "high_desc": "Prose reads as green-eyed focus — she feels a shift before the sail does, cuts corners cleanly, and gains ground without extra speed", "low_desc": "Prose reads as blind guessing — she fights headwinds, overshoots turns, and wastes her underpowered kite's strength", "growth_factor": 1.0, "cutin": null}, {"id": "crew_trust", "name": "Crew Trust", "desc": "Ability to accept help from her loyal mechanic and friends, and to signal for help instead of treating assistance as charity", "stat_icon_prompt": "two hands passing a wrench and towline rope on a sky-dock, symbol of trust and teamwork, flat game icon", "stat_icon_png": "🤝", "facility_name": "Family sky-dock berth in Veyra where friends and creditors gather", "training_desc": "Letting her mechanic inspect rigging, practicing clear callouts, and allowing others to hand her parts instead of working exhausted and alone", "high_desc": "Prose reads as short, flat sentences without sarcasm — she asks directly, listens, and flies better for the crew around her", "low_desc": "Prose reads as stubborn pride — she snaps \"captain\" when annoyed, refuses loans and repairs, and insists on flying solo even when crippled", "growth_factor": 1.0, "cutin": null}, {"id": "storm_piloting", "name": "Storm Piloting", "desc": "Keeping control of a damaged, underpowered kite through storm winds and shredded sails to reach the finish", "stat_icon_prompt": "a small red-scarfed kite racer diving through dark storm clouds toward a glowing finish arch, flat game icon", "stat_icon_png": "⛈️", "facility_name": "Storm-swept outer lanes beyond Veyra and the Halcyon Cup final course", "training_desc": "Pushing solo training flights into rough weather, practicing recovery with cut towlines and torn sails while exhausted and short-handed", "high_desc": "Prose reads as calm stubbornness — she leans into the storm's core, compensates for a shredded sail, and pilots the crippled kite straight for the finish", "low_desc": "Prose reads as panic and strain — gusts throw the kite sideways, her gloves slip on wet lines, and she is forced toward a crash", "growth_factor": 1.0, "cutin": null}], "events": [{"id": "story_1", "name": "Night Work in the Sky-Dock", "desc": "Mira works the family dock by day and secretly rebuilds her banned racing kite by night.", "story": ["By day, Mira Sol hauls cargo and patches hulls at her family's debt-burdened sky-dock in Veyra, silver braid tucked back and grease-stained flight gloves never off.", "By night, she slips into the workshop to rebuild her crashed racing kite in secret, determined to enter the Halcyon Cup and win enough to clear the family debts despite her league ban.", "When her loyal mechanic offers to stay and help, she snaps that she can rig a sail herself, stubborn pride already costing her sleep."], "turn": 1, "chance": null, "once": true, "requires": null, "check": null, "stat_delta": null, "cg": null}, {"id": "story_2", "name": "Alias on the Qualifying Course", "desc": "Flying under an alias, Mira begins Cup qualifying and draws rival attention.", "story": ["Under a false name and her patched red scarf pulled high, Mira launches into the Halcyon Cup qualifying course above Veyra.", "Her green-eyed focus and flat sarcasm draw stares from rivals, especially when an official questions her papers and she calls him 'captain' through gritted teeth.", "One clean qualifying line is all she needs to stay in the Cup, and one mistake could expose her ban and doom her family's dock."], "turn": 7, "chance": null, "once": true, "requires": null, "check": null, "stat_delta": null, "cg": null}, {"id": "gate_1", "name": "Qualifying Rigging Check", "desc": "Mira's rebuilt kite must hold together through the final qualifying run.", "story": ["On the last qualifying lap, Mira's patched sails strain against Veyra's shifting updrafts and every knot she tied alone is tested.", "Rival kites crowd her line as officials watch her alias paperwork, and she grips her towline tighter rather than call for a cleaner lane.", "If her rigging holds, she qualifies for the Halcyon Cup; if a line slips, her secret entry ends in another crash."], "turn": 9, "chance": null, "once": true, "requires": null, "check": {"stat_id": "kite_rigging", "threshold": 33, "fatal_on_fail": true, "secondary": [{"stat_id": "storm_piloting", "op": ">=", "value": 13}, {"stat_id": "crew_trust", "op": ">=", "value": 9}], "pass_desc": "Mira's rigging holds through the qualifying gusts and she secures her place in the Halcyon Cup under her alias.", "fail_desc": "A mis-rigged line snaps on the final lap and Mira crashes out of qualifying before her alias is exposed.", "pass_delta": {"kite_rigging": 3}, "fail_delta": null}, "stat_delta": null, "cg": null}, {"id": "story_3", "name": "Pride and a Mis-Rigged Sail", "desc": "Refusing her mechanic's help, Mira mis-rigs a sail alone and crashes in practice.", "story": ["Her loyal mechanic offers to re-rig the main sail before practice, but Mira waves him off and insists she does not need charity or a second pair of hands.", "Alone at midnight, exhausted and proud, she ties the lines wrong and misses the fault her mechanic would have caught.", "The sail folds mid-flight the next morning and Mira crashes hard onto the practice lane, lucky to walk away at all."], "turn": 10, "chance": null, "once": true, "requires": null, "check": null, "stat_delta": null, "cg": null}, {"id": "story_4", "name": "Creditors at the Berth", "desc": "Mira refuses help with parts and falls behind repairs as creditors threaten the family berth.", "story": ["With the kite damaged and replacement canvas priced beyond reach, Mira refuses a dock friend's offer of spare parts and tries to patch what she has.", "Repairs fall further behind each night while she works the day shift, her red scarf fraying and her stubborn refusal to ask for help starving the rebuild.", "Creditors arrive at the family berth with seizure notices, warning that the sky-dock will be theirs if the debts are not cleared soon."], "turn": 13, "chance": null, "once": true, "requires": null, "check": null, "stat_delta": null, "cg": null}, {"id": "gate_2", "name": "Exposed and Banned Again", "desc": "The league exposes Mira's identity and she must prove her kite worthy in a storm trial to stay in the Cup.", "story": ["League officials unmask Mira's alias during inspection and announce a second ban, declaring she may only race if she survives a probationary storm trial.", "The stakes are now absolute: win the Halcyon Cup outright or her family loses the dock for good, and Mira refuses to beg the officials for mercy.", "She launches her underpowered, hastily patched kite into storm-swept outer lanes, determined to prove she belongs in the final heats."], "turn": 18, "chance": null, "once": true, "requires": null, "check": {"stat_id": "storm_piloting", "threshold": 51, "fatal_on_fail": true, "secondary": [{"stat_id": "kite_rigging", "op": ">=", "value": 33}, {"stat_id": "crew_trust", "op": ">=", "value": 19}, {"stat_id": "windreading", "op": ">=", "value": 8}], "pass_desc": "Mira rides the storm trial without losing control and the league grudgingly allows her to continue toward the Cup final.", "fail_desc": "The storm tears her kite apart on the trial course and the league ends her comeback before the final heats begin.", "pass_delta": {"storm_piloting": 3}, "fail_delta": null}, "stat_delta": null, "cg": null}, {"id": "story_5", "name": "Friends Rebuild in Secret", "desc": "Fiercely loyal friends rebuild Mira's kite around her, though she still insists on flying solo.", "story": ["While Mira sleeps after another exhausting shift, her mechanic and dock friends quietly rebuild her kite's frame and sail around her refusal to quit.", "She wakes to find the work done and argues furiously that she never asked for charity, even as she checks every knot they tied.", "Grateful but proud, Mira accepts the repaired kite and still insists she will fly the final heat solo, trusting no one else with the Cup run."], "turn": 22, "chance": null, "once": true, "requires": null, "check": null, "stat_delta": null, "cg": null}, {"id": "story_6", "name": "Storm and a Cut Towline", "desc": "In the Cup race a storm shreds Mira's sail and a rival cuts her towline.", "story": ["Mid-race in the Halcyon Cup, a sudden storm shreds Mira's sail and sends her patched kite spinning toward the clouds below Veyra.", "A rival swoops close and cuts her towline, leaving her with a crippled rig and seconds to choose between crashing out or signaling for help.", "Mira stares at the emergency flare in her glove, her pride screaming not to use it while the finish line glimmers through the rain."], "turn": 25, "chance": null, "once": true, "requires": null, "check": null, "stat_delta": null, "cg": null}, {"id": "gate_3", "name": "Through the Storm's Core", "desc": "On the final turn, Mira pilots her crippled kite through the storm toward the finish.", "story": ["On the final turn, Mira pitches her crippled kite into the storm's core instead of signaling for rescue, chasing the fastest line to the finish.", "Shredded canvas, a severed towline, and howling crosswinds batter the kite as she reads the currents by feel and sheer stubborn will.", "One last push through the eye of the storm will decide whether she wins the Halcyon Cup and clears her family's debts or crashes trying."], "turn": 27, "chance": null, "once": true, "requires": null, "check": {"stat_id": "storm_piloting", "threshold": 58, "fatal_on_fail": true, "secondary": [{"stat_id": "kite_rigging", "op": ">=", "value": 56}, {"stat_id": "crew_trust", "op": ">=", "value": 41}, {"stat_id": "windreading", "op": ">=", "value": 33}], "pass_desc": "Mira pilots the crippled kite through the storm's core and crosses the finish to win the Halcyon Cup and save her family's dock.", "fail_desc": "The storm overwhelms Mira's damaged kite on the final turn and she crashes before reaching the finish line.", "pass_delta": {"storm_piloting": 4}, "fail_delta": null}, "stat_delta": null, "cg": null}, {"id": "random_01", "name": "Sparrow in the Spars", "desc": "A sparrow nests in Mira's kite frame during a night rebuild at the family workshop.", "story": ["Mira finds a sparrow nesting inside the kite's spars and a torn sail corner flapping loose.", "She works around the nest by lamplight, learning a slower patch that holds better."], "turn": null, "chance": 0.18, "once": true, "requires": null, "check": null, "stat_delta": {"kite_rigging": 2}, "cg": null}, {"id": "random_02", "name": "Lantern Drift", "desc": "Festival lantern balloons cross Mira's hidden night-flight lane above Veyra.", "story": ["Glowing lantern balloons drift into her training lane, lit from below by the skyport festival.", "Mira cuts through their warm updrafts to stay hidden, mapping a faster thermal line."], "turn": null, "chance": 0.16, "once": true, "requires": null, "check": null, "stat_delta": {"windreading": 3}, "cg": null}, {"id": "random_03", "name": "Braid at Registration", "desc": "A Cup official recognizes Mira's silver braid despite her alias.", "story": ["At qualifying registration, an official stares at her silver braid and asks for her racing number.", "Mira calls him 'captain' flatly and bluffs through, but her alias record is flagged."], "turn": null, "chance": 0.24, "once": true, "requires": null, "check": null, "stat_delta": {"crew_trust": -2}, "cg": null}, {"id": "random_04", "name": "Spare Spars at the Berth", "desc": "Her loyal mechanic offers spare spars at the family berth and Mira finally accepts.", "story": ["The mechanic lays out clean spare spars beside her cracked frame, saying nothing about charity.", "After a pause, Mira takes one and installs it herself, muttering thanks."], "turn": null, "chance": 0.22, "once": true, "requires": null, "check": null, "stat_delta": {"crew_trust": 4}, "cg": null}, {"id": "random_05", "name": "Secondhand Cord Market", "desc": "Mira bargains for rigging cord from a former racer in the lower skyport market.", "story": ["A stallholder who once raced the Cup recognizes her gloves and offers frayed but strong cord cheap.", "Mira haggles hard, tests every strand by hand, and leaves with a full spool."], "turn": null, "chance": 0.15, "once": true, "requires": null, "check": null, "stat_delta": {"kite_rigging": 3}, "cg": null}, {"id": "random_06", "name": "Outer Lane Downdraft", "desc": "A downdraft in the storm-swept outer lanes nearly drives Mira into the clouds below.", "story": ["Beyond Veyra's sheltered lanes, a sudden downdraft slams her kite toward the cloud sea.", "She spills wind from the sail and rides it out, learning the outer lane's breathing rhythm."], "turn": null, "chance": 0.18, "once": true, "requires": null, "check": null, "stat_delta": {"storm_piloting": 4}, "cg": null}, {"id": "random_07", "name": "Creditors at Dawn", "desc": "Dock creditors arrive early and Mira must hide the half-built kite under tarps.", "story": ["Boots on the berth at dawn: creditors come to inspect the family's debt-burdened dock.", "Mira throws tarps over the kite in a rush, bending a line she must re-rig later."], "turn": null, "chance": 0.16, "once": true, "requires": null, "check": null, "stat_delta": {"kite_rigging": -2}, "cg": null}, {"id": "random_08", "name": "Windsock on the Water Tower", "desc": "Mira tests windsocks atop a Veyra water tower at dawn to read shifting currents.", "story": ["Climbing the rusted water tower, she ties scraps of her patched red scarf to three windsocks.", "Watching them quarrel in the dawn wind teaches her how currents split between towers."], "turn": null, "chance": 0.15, "once": true, "requires": null, "check": null, "stat_delta": {"windreading": 2}, "cg": null}, {"id": "random_09", "name": "The Rival's Loan", "desc": "A rival racer offers Mira a loan with a smile she does not trust.", "story": ["On the qualifying course, a rival offers cash for parts, no questions asked.", "Mira scorns the offer and walks away underpowered, pride intact and pockets empty."], "turn": null, "chance": 0.23, "once": true, "requires": null, "check": null, "stat_delta": {"crew_trust": -3}, "cg": null}, {"id": "random_10", "name": "Fog and the Bell Buoy", "desc": "Fog swallows the lane markers and Mira navigates by a tolling bell buoy.", "story": ["Thick fog erases the night lane's painted markers above the skyport.", "Mira follows the steady toll of a bell buoy, trimming sail by sound alone."], "turn": null, "chance": 0.14, "once": true, "requires": null, "check": null, "stat_delta": {"windreading": 2}, "cg": null}, {"id": "random_11", "name": "Lucky Glove Charm", "desc": "Dock children leave Mira a grease-stained glove charm for luck at the berth.", "story": ["Young dockworkers hang a tiny patched glove from her kite frame while she is away.", "Mira almost throws it off, then ties it to her harness and flies with it."], "turn": null, "chance": 0.17, "once": true, "requires": null, "check": null, "stat_delta": {"crew_trust": 3}, "cg": null}, {"id": "random_12", "name": "Barge Landing", "desc": "A frayed tether forces an emergency landing on a passing cargo barge.", "story": ["Her tether frays mid-flight and Mira aims for a slow cargo barge below the lanes.", "She lands hard on stacked crates, apologizes with borrowed rope, and takes off again."], "turn": null, "chance": 0.17, "once": true, "requires": null, "check": null, "stat_delta": {"storm_piloting": 3}, "cg": null}, {"id": "random_13", "name": "Alias Slip", "desc": "Nervous at qualifying, Mira signs the wrong name and misreads the trial wind.", "story": ["An official waits with a pen while Mira's green eyes flick to the banned list on the wall.", "She signs her alias too fast, rushes the launch, and picks the wrong line in shifting wind."], "turn": null, "chance": 0.17, "once": true, "requires": null, "check": null, "stat_delta": {"windreading": -2}, "cg": null}, {"id": "random_14", "name": "Luminous High Winds", "desc": "Strange luminous winds light Mira's kite during a high night flight.", "story": ["Above the hidden lanes, high winds make her sail paint glow faintly in the dark.", "Mira rides the luminous current higher than planned, testing her kite at its limit."], "turn": null, "chance": 0.16, "once": true, "requires": null, "check": null, "stat_delta": {"storm_piloting": 2}, "cg": null}, {"id": "random_15", "name": "Lamp Fire in the Workshop", "desc": "An oil lamp tips in the workshop and threatens Mira's rebuild.", "story": ["A knocked oil lamp spills flame across the workbench beside her patched sail.", "Mira smothers it with a tarp and rebuilds her storage so cloth and oil stay apart."], "turn": null, "chance": 0.13, "once": true, "requires": null, "check": null, "stat_delta": {"kite_rigging": 4}, "cg": null}, {"id": "random_16", "name": "Tea Stall Wind Chart", "desc": "An old racer at a dockside tea stall gives Mira a hand-drawn wind chart.", "story": ["The tea stall owner, a retired Cup racer, slides a grease-marked wind chart across the counter.", "Mira studies its penciled currents over cold tea and memorizes the qualifying eddies."], "turn": null, "chance": 0.19, "once": true, "requires": null, "check": null, "stat_delta": {"windreading": 4}, "cg": null}, {"id": "random_17", "name": "Frayed Towline Found", "desc": "Mira discovers a frayed towline during a pre-race inspection on the Cup course.", "story": ["Running her hands along the towline before inspection, Mira feels threads giving way.", "She re-splices it in plain sight of officials, turning a failure into a quiet warning."], "turn": null, "chance": 0.14, "once": true, "requires": null, "check": null, "stat_delta": {"kite_rigging": 3}, "cg": null}, {"id": "random_18", "name": "Storm Edge Glide", "desc": "At the edge of a storm, Mira's sail shreds and she must glide out crippled.", "story": ["Testing the storm-swept outer lanes, a gust tears a strip from her sail.", "Mira glides the crippled kite downwind on instinct, landing shaken but flying."], "turn": null, "chance": 0.25, "once": true, "requires": null, "check": null, "stat_delta": {"storm_piloting": 5}, "cg": null}, {"id": "random_19", "name": "Cousin's Berth Supper", "desc": "Mira's cousin brings a family supper to the berth and stays to help fold sails.", "story": ["Her cousin arrives with wrapped food and debt notices tucked under one arm, pretending both are normal.", "Mira eats with the crew for once and lets her cousin help fold sails until dark."], "turn": null, "chance": 0.13, "once": true, "requires": null, "check": null, "stat_delta": {"crew_trust": 2}, "cg": null}, {"id": "random_20", "name": "Crane Shear", "desc": "A dock crane's wind shear between skyport towers throws Mira off line.", "story": ["Flying between towers at dusk, Mira crosses the shadow of a swinging dock crane.", "The shear behind its arm drops her kite sideways, teaching her the tower gaps' temper."], "turn": null, "chance": 0.16, "once": true, "requires": null, "check": null, "stat_delta": {"windreading": -3}, "cg": null}, {"id": "random_21", "name": "Overnight Rebuild", "desc": "Friends rebuild Mira's kite overnight before final trials despite her protests.", "story": ["Exhausted and short-handed, Mira finds her friends already at workbenches in the workshop.", "She argues, then picks up a needle herself and works beside them until dawn."], "turn": null, "chance": 0.21, "once": true, "requires": null, "check": null, "stat_delta": {"crew_trust": 5}, "cg": null}]};
+
+// ── balance constants (mirror src/controller.py) ──
+const TRAIN_COST = 15, TRAIN_GAIN = 12, REST_GAIN = 40, RECREATION_GAIN = 15;
+const CRIT_CHANCE = 0.10, CRIT_MULTIPLIER = 1.5, RANDOM_EVENT_CHANCE = 0.20;
+const MOOD_LABELS = { "-2": "Despairing", "-1": "Frustrated", "0": "Neutral", "1": "Content", "2": "Elated" };
+const LEVEL_BOUNDS = [[48, "Very High"], [30, "High"], [18, "Medium"], [8, "Low"], [1, "Trace"], [0, "None"]];
+const LEVEL_RANGES = { "None": [0, 8], "Trace": [1, 8], "Low": [8, 18], "Medium": [18, 30], "High": [30, 48], "Very High": [48, 80] };
+
+// ── seeded RNG (restart = same run for same choices) ──
+let _seed = 42;
+function rand() {
+  _seed |= 0; _seed = _seed + 0x6D2B79F5 | 0;
+  let t = Math.imul(_seed ^ _seed >>> 15, 1 | _seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+
+// ── helpers ──
+const $ = id => document.getElementById(id);
+let statsById = {};
+let totalTurns = 27;
+function refreshCampaignDerived() {
+  statsById = Object.fromEntries((CAMPAIGN.stats || []).map(s => [s.id, s]));
+  totalTurns = Math.max(...(CAMPAIGN.events || []).filter(e => e.turn).map(e => e.turn), 27);
+  $("title").textContent = CAMPAIGN.name || "AI Roguelite";
+  $("subtitle").textContent = CAMPAIGN.persona ? (CAMPAIGN.persona.name || "") : "";
+  $("storyBrowserFor").textContent = CAMPAIGN.name ? `— ${CAMPAIGN.name}` : "";
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function levelName(v) { for (const [min, label] of LEVEL_BOUNDS) if (v >= min) return label; return "None"; }
+function statDisplay(v) {
+  const label = levelName(v), [lo, hi] = LEVEL_RANGES[label];
+  const filled = v >= hi ? 5 : Math.round((v - lo) / (hi - lo) * 5);
+  return `${label} ${"▓".repeat(filled)}${"░".repeat(5 - filled)}`;
+}
+function compare(v, op, t) {
+  return { ">=": v >= t, "<=": v <= t, ">": v > t, "<": v < t, "==": v == t, "!=": v != t }[op] ?? false;
+}
+function log(html, cls = "") {
+  const div = document.createElement("div");
+  if (cls) div.className = cls;
+  div.innerHTML = html;
+  $("log").appendChild(div);
+  $("log").scrollTop = $("log").scrollHeight;
+  return div;
+}
+
+// ── AI narration (via serve.py; falls back silently when unavailable) ──
+function narrationOn() { return document.getElementById("narrateToggle")?.checked; }
+function recordHistory(text) {
+  state.history.push(text);
+  state.history = state.history.slice(-5);
+}
+function recentNarrationPayload() {
+  // Actual prose already shown, grouped by turn, last 4 turns.
+  const byTurn = new Map();
+  for (const e of state.narrationHistory || []) {
+    if (e.turn < state.turn - 4) continue;
+    if (!byTurn.has(e.turn)) byTurn.set(e.turn, []);
+    byTurn.get(e.turn).push(e.text);
+  }
+  return [...byTurn.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .slice(-4)
+    .map(([, texts]) => texts.join(" "));
+}
+function energyHint() {
+  return state.energy >= 70 ? "plenty of energy"
+       : state.energy >= 40 ? "somewhat tired"
+       : state.energy >= 20 ? "very tired" : "exhausted";
+}
+async function narrate(kind, extra = {}) {
+  if (!narrationOn()) return false;
+  const status = document.getElementById("narrateStatus");
+  if (status) status.textContent = "AI is writing";
+  const div = log("", "narrate-line");
+  try {
+    const r = await fetch("/narrate-stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind,
+        persona: CAMPAIGN.persona,
+        turn: state.turn,
+        mood: MOOD_LABELS[state.mood],
+        history: state.history,
+        stats: CAMPAIGN.stats || [],
+        recent_narration: recentNarrationPayload(),
+        energy_hint: energyHint(),
+        current_stats: (CAMPAIGN.stats || []).map(s => ({ name: s.name, level: levelName(val(s.id)) })),
+        ...extra,
+      }),
+    });
+    if (!r.ok || !r.body) throw new Error("stream unavailable");
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "", full = "", finalText = "", done = false;
+    while (true) {
+      const { done: rd, value } = await reader.read();
+      if (rd) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buffer.indexOf("\n\n")) >= 0) {
+        const evt = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 2);
+        for (const line of evt.split("\n")) {
+          if (!line.startsWith("data:")) continue;
+          let obj;
+          try { obj = JSON.parse(line.slice(5).trim()); } catch { continue; }
+          if (obj.error) throw new Error(obj.error);
+          if (obj.done) { done = true; finalText = obj.text || ""; }
+          else if (obj.text) {
+            full += obj.text;
+            div.innerHTML = esc(full).replace(/\n/g, "<br>");
+            $("log").scrollTop = $("log").scrollHeight;
+          }
+        }
+      }
+    }
+    if (!done || !full.trim()) { div.remove(); return false; }
+    const text = finalText || full.trim();
+    div.innerHTML = esc(text).replace(/\n/g, "<br>");
+    state.narrationHistory.push({ turn: state.turn, text });
+    return true;
+  } catch {
+    div.remove();
+    return false;
+  } finally {
+    if (status) status.textContent = "";
+  }
+}
+
+// ── state ──
+let state;
+function resetState() {
+  _seed = 42;
+  state = {
+    turn: 1, energy: 100, mood: 0,
+    stats: Object.fromEntries((CAMPAIGN.stats || []).map(s => [s.id, 0])),
+    firedRandom: new Set(), awaiting: false, over: false, history: [], narrationHistory: [],
+    seen: 0, trainings: 0, rests: 0, recreations: 0, failures: 0,
+  };
+}
+const val = id => state.stats[id] || 0;
+function requiresMet(ev) { return (ev.requires || []).every(c => compare(val(c.stat_id), c.op, c.value)); }
+function isGate(ev) { return ev.check && ev.check.fatal_on_fail; }
+
+function applyDelta(delta) {
+  for (const [sid, raw] of Object.entries(delta || {})) {
+    if (!(sid in state.stats)) continue;
+    const change = Math.trunc(Number(raw));
+    if (!change) continue;
+    const before = levelName(val(sid));
+    state.stats[sid] = Math.max(0, val(sid) + change);
+    const after = levelName(val(sid));
+    const arrow = after !== before ? (change > 0 ? "▲" : "▼") : "";
+    log(`${esc(statsById[sid]?.name || sid)}: ${statDisplay(val(sid))} ${arrow}`.trimEnd(), "delta");
+  }
+}
+
+// returns false only on fatal gate failure
+async function resolveEvent(ev, allowFatal = true) {
+  state.seen++;
+  const useNarration = narrationOn();
+  log(esc(ev.name), "ev-title");
+  if (ev.desc) log(esc(ev.desc), "ev-desc");
+  if (!useNarration) for (const beat of ev.story || []) log(esc(beat), "beat");
+
+  let passed = null;
+  let hintText = "";
+  const checkResults = [];
+  if (ev.check) {
+    const chk = ev.check;
+    const reqs = [{ stat_id: chk.stat_id, op: ">=", value: chk.threshold }, ...(chk.secondary || [])];
+    passed = true;
+    for (const r of reqs) {
+      const ok = compare(val(r.stat_id), r.op, r.value);
+      passed = passed && ok;
+      checkResults.push({
+        stat_id: r.stat_id,
+        stat_name: statsById[r.stat_id]?.name || r.stat_id,
+        current: r.op === ">=" ? levelName(val(r.stat_id)) : String(val(r.stat_id)),
+        required: r.op === ">=" ? levelName(r.value) : String(r.value),
+        op: r.op,
+        passed: ok,
+      });
+      const name = esc(statsById[r.stat_id]?.name || r.stat_id);
+      if (r.op === ">=") {
+        log(`CHECK ${name}: ${levelName(val(r.stat_id))} (needs ${levelName(r.value)}) -> ${ok ? "PASS" : "FAIL"}`,
+            ok ? "check-pass" : "check-fail");
+      } else {
+        log(`CHECK ${name}: ${val(r.stat_id)} ${esc(r.op)} ${r.value} -> ${ok ? "PASS" : "FAIL"}`,
+            ok ? "check-pass" : "check-fail");
+      }
+    }
+    if (passed) {
+      hintText = chk.pass_desc || "";
+      if (hintText && !useNarration) log(esc(hintText), "beat");
+      applyDelta(chk.pass_delta);
+      state.mood = Math.min(2, state.mood + 1);
+    } else {
+      hintText = chk.fail_desc || "";
+      if (hintText && !useNarration) log(esc(hintText), "beat");
+      applyDelta(chk.fail_delta);
+      state.mood = Math.max(-2, state.mood - 1);
+      state.failures++;
+    }
+  } else {
+    applyDelta(ev.stat_delta);
+  }
+
+  const isFatalGate = !!(ev.check && ev.check.fatal_on_fail && allowFatal);
+  const resultText = passed === null ? "occurred" : (passed ? "passed the check" : "failed the check");
+  const narrated = await narrate(isFatalGate ? "gate" : "event", {
+    event: ev,
+    action: `Event: ${ev.name}`,
+    result: resultText,
+    passed: passed ?? undefined,
+    check_results: checkResults,
+  });
+  if (useNarration && !narrated) {
+    for (const beat of ev.story || []) log(esc(beat), "beat");
+    if (hintText) log(esc(hintText), "beat");
+  }
+  recordHistory(`Turn ${state.turn}: ${ev.name} — ${resultText}`);
+
+  return !(passed === false && isFatalGate);
+}
+
+// ── rendering ──
+function nextGateText() {
+  const future = (CAMPAIGN.events || []).filter(e => e.turn !== null && e.turn >= state.turn && isGate(e));
+  if (!future.length) return "";
+  const g = future.reduce((a, b) => (a.turn <= b.turn ? a : b));
+  const reqs = [{ stat_id: g.check.stat_id, value: g.check.threshold },
+                ...(g.check.secondary || []).filter(c => c.op === ">=")];
+  const parts = reqs.map(r => `${esc(statsById[r.stat_id]?.name || r.stat_id)} ${levelName(val(r.stat_id))}→${levelName(r.value)}`);
+  return `Next gate: turn ${g.turn} — ${esc(g.name)} (${parts.join(", ")})`;
+}
+
+function render() {
+  $("turnlabel").textContent = `Turn ${Math.min(state.turn, totalTurns)}/${totalTurns}`;
+  $("energytxt").textContent = `${state.energy}/100`;
+  $("energybar").style.width = `${state.energy}%`;
+  $("moodtxt").textContent = MOOD_LABELS[state.mood];
+  $("stats").innerHTML = (CAMPAIGN.stats || []).map(s => `
+    <div class="stat">
+      <div class="stat-name"><span>${esc(s.stat_icon_png || "")} ${esc(s.name)}</span><span class="stat-level">${statDisplay(val(s.id))}</span></div>
+    </div>`).join("");
+  $("nextgate").innerHTML = nextGateText();
+
+  const box = $("actions");
+  box.innerHTML = "";
+  for (const s of CAMPAIGN.stats || []) {
+    const b = document.createElement("button");
+    b.innerHTML = `Train ${esc(s.name)}<span class="fac">${esc(s.facility_name || "")}</span>`;
+    b.disabled = !state.awaiting;
+    b.onclick = () => doAction("train", s.id);
+    box.appendChild(b);
+  }
+  for (const [label, act] of [["Rest (+40 energy)", "rest"], ["Recreation (+15 energy, +1 mood)", "recreate"]]) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.disabled = !state.awaiting;
+    b.onclick = () => doAction(act);
+    box.appendChild(b);
+  }
+}
+
+function summaryText() {
+  const lines = (CAMPAIGN.stats || []).map(s => `${esc(s.name)}: ${statDisplay(val(s.id))}`).join("<br>");
+  return `${lines}<br>Events seen: ${state.seen} | Trainings: ${state.trainings} (failures: ${state.failures}) | Rests: ${state.rests} | Recreations: ${state.recreations}`;
+}
+
+function endGame(won) {
+  state.over = true;
+  state.awaiting = false;
+  const banner = $("endbanner");
+  banner.className = won ? "win" : "lose";
+  banner.innerHTML = `${won ? "CAMPAIGN COMPLETE" : "GAME OVER"}<br><span style="font-size:.9rem;font-weight:400;">${summaryText()}</span>`;
+  const b = document.createElement("button");
+  b.textContent = "Restart run";
+  b.style.marginTop = "10px";
+  b.onclick = resetGame;
+  banner.appendChild(document.createElement("br"));
+  banner.appendChild(b);
+  render();
+}
+
+// ── turn flow ──
+async function beginTurn() {
+  for (const ev of CAMPAIGN.events || []) {
+    if (ev.turn === state.turn && !isGate(ev)) {
+      if (requiresMet(ev)) await resolveEvent(ev, false);
+      else log(`${esc(ev.name)} (skipped — conditions unmet)`, "sys");
+    }
+  }
+  state.awaiting = true;
+  render();
+}
+
+async function doAction(kind, statId = null) {
+  if (!state.awaiting || state.over) return;
+  state.awaiting = false;
+  render(); // disable buttons while resolving/narrating
+
+  if (kind === "rest" || kind === "recreate") {
+    const activity = kind === "rest" ? "Resting" : "Taking recreation";
+    if (kind === "rest") {
+      state.rests++;
+      state.energy = Math.min(100, state.energy + REST_GAIN);
+      if (state.mood < 0) state.mood++;
+    } else {
+      state.recreations++;
+      state.energy = Math.min(100, state.energy + RECREATION_GAIN);
+      state.mood = Math.min(2, state.mood + 1);
+    }
+    const narrated = await narrate("rest", {
+      activity,
+      action: activity,
+      result: "recovered energy and spirits",
+    });
+    if (!narrated) {
+      log(kind === "rest"
+        ? `You rest. Energy -> ${state.energy}`
+        : `You take a break. Energy -> ${state.energy}, mood ${MOOD_LABELS[state.mood]}`, "sys");
+    }
+    recordHistory(`Turn ${state.turn}: ${activity.toLowerCase()} — recovered`);
+  } else {
+    const stat = statsById[statId];
+    state.trainings++;
+    state.energy = Math.max(0, state.energy - TRAIN_COST);
+    const chance = Math.max(35, Math.min(98, 90 - (100 - state.energy) * 0.5 + state.mood * 5));
+    let success = false, crit = false;
+    if (rand() * 100 < chance) {
+      success = true;
+      let gain = TRAIN_GAIN;
+      try { const f = parseFloat(stat.growth_factor); if (isFinite(f) && f > 0) gain = Math.max(1, Math.round(gain * f)); } catch {}
+      crit = rand() < CRIT_CHANCE;
+      if (crit) gain = Math.round(gain * CRIT_MULTIPLIER);
+      state.stats[statId] = val(statId) + gain;
+    } else {
+      state.mood = Math.max(-2, state.mood - 1);
+      state.failures++;
+    }
+    const narrated = await narrate("training", {
+      stat,
+      success,
+      critical: crit,
+      action: `Trained ${stat.name} at ${stat.facility_name || "training"}`,
+      result: crit ? "critical success" : (success ? "success" : "failure"),
+    });
+    if (!narrated) {
+      log(success
+        ? `${crit ? "CRITICAL! " : ""}Training ${esc(stat.name)} success — now ${statDisplay(val(statId))}. Energy ${state.energy}`
+        : `Training ${esc(stat.name)} FAILED — mood ${MOOD_LABELS[state.mood]} | Energy ${state.energy}`,
+        "sys");
+    }
+    recordHistory(`Turn ${state.turn}: trained ${stat.name} — ${crit ? "critical success" : (success ? "success" : "failure")}`);
+  }
+
+  // Random pool: one daily roll, 20% something happens
+  const eligible = (CAMPAIGN.events || []).filter(e =>
+    e.turn === null && e.chance !== null && e.chance !== undefined &&
+    !(e.once && state.firedRandom.has(e.id)) && requiresMet(e));
+  if (eligible.length && rand() < RANDOM_EVENT_CHANCE) {
+    const totalW = eligible.reduce((a, e) => a + (e.chance || 1), 0);
+    let pick = rand() * totalW, ev = eligible[0];
+    for (const e of eligible) { pick -= (e.chance || 1); if (pick <= 0) { ev = e; break; } }
+    if (ev.once) state.firedRandom.add(ev.id);
+    await resolveEvent(ev, false);
+  }
+
+  // Dusk gates
+  for (const ev of CAMPAIGN.events || []) {
+    if (ev.turn === state.turn && isGate(ev)) {
+      if (!await resolveEvent(ev, true)) { endGame(false); return; }
+    }
+  }
+
+  state.turn++;
+  if (state.turn > totalTurns) { endGame(true); return; }
+  await beginTurn();
+}
+
+function resetGame() {
+  resetState();
+  $("log").innerHTML = "";
+  $("endbanner").className = "";
+  $("endbanner").innerHTML = "";
+  log(`<b>${esc(CAMPAIGN.name)}</b>`, "ev-title");
+  if (CAMPAIGN.desc) log(esc(CAMPAIGN.desc), "ev-desc");
+  const p = CAMPAIGN.persona;
+  if (p) {
+    if (p.name) log(`<b>${esc(p.name)}</b>`);
+    if (p.goal) log(`Goal: ${esc(p.goal)}`, "sys");
+    if (p.flaw) log(`Flaw: ${esc(p.flaw)}`, "sys");
+  }
+  log("Pick a campaign and provider above, then press Start Run.", "sys");
+  const b = $("startBtn");
+  b.hidden = false;
+  b.disabled = false;
+  render();
+}
+
+async function startRun() {
+  if (state.awaiting || state.over) return;
+  $("startBtn").hidden = true;
+  await beginTurn();
+}
+$("startBtn").addEventListener("click", startRun);
+
+// ── AI provider panel (talks to serve.py /config; key never stored here) ──
+const PROVIDER_PRESETS = {
+  stealth:    { base_url: "https://openrouter.ai/api/v1", model: "stealth/tinsel-alpha" },
+  openrouter: { base_url: "https://openrouter.ai/api/v1", model: "nvidia/nemotron-3.5-lightning:free" },
+  openai:     { base_url: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+  ollama:     { base_url: "http://localhost:11434/v1", model: "llama3.1:8b" },
+  kobold:     { base_url: "http://localhost:5001/v1", model: "koboldcpp" },
+  google:     { base_url: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
+};
+function providerStatusText(cfg) {
+  return `Current: ${cfg.model || "?"} @ ${cfg.base_url || "?"} ${cfg.has_key ? "(key saved)" : "(no key)"}`;
+}
+async function loadProvider() {
+  const status = $("providerStatus");
+  try {
+    const r = await fetch("/config");
+    if (!r.ok) throw new Error("bad response");
+    const cfg = await r.json();
+    $("providerBase").value = cfg.base_url || "";
+    $("providerModel").value = cfg.model || "";
+    status.textContent = providerStatusText(cfg);
+  } catch {
+    status.textContent = "Server not connected — run serve.py for narration/settings.";
+  }
+}
+async function applyProvider() {
+  const status = $("providerStatus");
+  const keyEl = $("providerKey");
+  const payload = {
+    base_url: $("providerBase").value.trim(),
+    model: $("providerModel").value.trim(),
+    api_key: $("providerClearKey").checked ? "" : (keyEl.value || null),
+  };
+  try {
+    const r = await fetch("/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "apply failed");
+    keyEl.value = "";
+    $("providerClearKey").checked = false;
+    status.textContent = "Applied — " + providerStatusText(data);
+  } catch (e) {
+    status.textContent = `Could not apply: ${e.message} (is serve.py running?)`;
+  }
+}
+$("providerPreset").addEventListener("change", e => {
+  const p = PROVIDER_PRESETS[e.target.value];
+  if (!p) return;
+  $("providerBase").value = p.base_url;
+  $("providerModel").value = p.model;
+});
+$("providerApply").addEventListener("click", applyProvider);
+loadProvider();
+
+// ── Campaign loading (serve.py file list; embedded snapshot as fallback) ──
+async function loadCampaignFile(file) {
+  const r = await fetch(`/campaign?file=${encodeURIComponent(file)}`);
+  if (!r.ok) throw new Error("campaign load failed");
+  CAMPAIGN = await r.json();
+  refreshCampaignDerived();
+  await resetGame();
+  if (!$("storyBrowser").hidden) renderStoryBrowser();
+}
+async function loadCampaignList() {
+  const sel = $("campaignSelect"), status = $("campaignStatus");
+  try {
+    const r = await fetch("/campaigns.json");
+    if (!r.ok) throw new Error("no server");
+    const files = (await r.json()).files || [];
+    sel.innerHTML = files.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+    const preferred = files.includes("mira_sol_campaign_v8.json")
+      ? "mira_sol_campaign_v8.json" : files[files.length - 1];
+    if (!preferred) throw new Error("no campaigns");
+    sel.value = preferred;
+    await loadCampaignFile(preferred);
+    status.textContent = `Loaded ${preferred}`;
+  } catch {
+    sel.innerHTML = `<option>Embedded campaign</option>`;
+    status.textContent = "Embedded snapshot — run serve.py to switch campaign files.";
+    await resetGame();
+  }
+}
+$("campaignSelect").addEventListener("change", async e => {
+  try {
+    await loadCampaignFile(e.target.value);
+    $("campaignStatus").textContent = `Loaded ${e.target.value}`;
+  } catch {
+    $("campaignStatus").textContent = "Could not load that campaign file.";
+  }
+});
+
+// ── Story Browser ──
+function eventKind(ev) {
+  if (ev.turn === null || ev.turn === undefined) return "random";
+  return isGate(ev) ? "gate" : "story";
+}
+function storyItemHtml(ev) {
+  const kind = eventKind(ev);
+  const badge = kind === "gate"
+    ? `<span class="story-badge badge-gate">Turn ${ev.turn} · GATE</span>`
+    : kind === "random"
+      ? `<span class="story-badge badge-random">Random · ${Math.round((ev.chance || 0) * 100)}%</span>`
+      : `<span class="story-badge badge-story">Turn ${ev.turn} · STORY</span>`;
+  let extra = "";
+  if (ev.check) {
+    const reqs = [{ stat_id: ev.check.stat_id, value: ev.check.threshold },
+                  ...(ev.check.secondary || []).filter(c => c.op === ">=")];
+    const reqText = reqs.map(r => `${esc(statsById[r.stat_id]?.name || r.stat_id)}: ${levelName(r.value)}`).join(", ");
+    extra += `<div class="beat" style="color:#e0b56a;">Requirements: ${reqText}</div>`;
+    if (ev.check.pass_desc) extra += `<div class="beat check-pass">Pass: ${esc(ev.check.pass_desc)}</div>`;
+    if (ev.check.fail_desc) extra += `<div class="beat check-fail">Fail: ${esc(ev.check.fail_desc)}</div>`;
+  }
+  const deltas = Object.entries(ev.stat_delta || {})
+    .map(([sid, v]) => `${esc(statsById[sid]?.name || sid)} ${v > 0 ? "▲" : "▼"}`);
+  if (deltas.length) extra += `<div class="delta">Effect: ${deltas.join(", ")}</div>`;
+  const beats = (ev.story || []).map(b => `<div class="beat">${esc(b)}</div>`).join("");
+  return `<div class="story-item">${badge}<b>${esc(ev.name || ev.id)}</b>
+    ${ev.desc ? `<div class="ev-desc">${esc(ev.desc)}</div>` : ""}${beats}${extra}</div>`;
+}
+function renderStoryBrowser() {
+  const filter = $("storyFilter").value;
+  const q = $("storySearch").value.trim().toLowerCase();
+  const events = [...(CAMPAIGN.events || [])].sort(
+    (a, b) => ((a.turn ?? 999) - (b.turn ?? 999)) || String(a.id).localeCompare(String(b.id)));
+  const filtered = events.filter(ev => {
+    if (filter !== "all" && eventKind(ev) !== filter) return false;
+    if (!q) return true;
+    const hay = [ev.name, ev.desc, ...(ev.story || []),
+                 ...Object.keys(ev.stat_delta || {}).map(sid => statsById[sid]?.name || sid)]
+      .join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+  $("storyList").innerHTML = filtered.length
+    ? filtered.map(storyItemHtml).join("")
+    : `<div class="sys" style="padding:10px 2px;">No events match.</div>`;
+}
+$("storyBrowserBtn").addEventListener("click", () => {
+  renderStoryBrowser();
+  $("storyBrowser").hidden = false;
+});
+$("storyClose").addEventListener("click", () => { $("storyBrowser").hidden = true; });
+$("storyFilter").addEventListener("change", renderStoryBrowser);
+$("storySearch").addEventListener("input", renderStoryBrowser);
+
+// ── boot ──
+refreshCampaignDerived();
+loadCampaignList();
+</script>
+</body>
+</html>

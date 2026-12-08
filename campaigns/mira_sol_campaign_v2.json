@@ -1,0 +1,658 @@
+{
+  "id": "",
+  "name": "Halcyon Cup: The Pride of Mira Sol",
+  "desc": "Mira Sol a stubborn kite-racer from the docks secretly rebuilds her father's kite to compete in the Halcyon Cup and clear her family's crushing debts. Her flaw of treating charity like poison threatens every step of her journey. As qualifying rounds progress and crosswinds test her skill she must confront whether her pride is a shield or a shackle ultimately learning that victory sometimes requires swallowing what she once spurned.",
+  "persona": {
+    "id": "mira_sol",
+    "name": "Mira Sol",
+    "nickname": "",
+    "short_desc": "Former kite-racer Mira Sol secretly rebuilds her old kite to win the Halcyon Cup and clear her family's crushing dock debts. She relies on stubborn pride and dry wit while hating charity and refusing help.",
+    "long_desc": null,
+    "base_prompt": "silver_braid, green_eyes, flight_gloves, red_scarf, athletic_build",
+    "appearance": "silver braid, green eyes, athletic build, grease-stained flight gloves, patched red scarf she refuses to replace",
+    "speech_style": "short flat sentences, sarcastic asides, calls everyone 'captain' when annoyed",
+    "traits": [
+      "stubborn",
+      "dry-humored",
+      "fiercely loyal",
+      "hates asking for help",
+      "treats charity like poison"
+    ],
+    "goal": "win the Halcyon Cup to clear her family's dock debts",
+    "flaw": "treats charity like poison",
+    "sprites": null,
+    "full_picture": null
+  },
+  "stats": [
+    {
+      "id": "pride_barrier",
+      "name": "Pride Barrier",
+      "desc": "Internal resistance to accepting aid; quantifies how her flaw of treating charity like poison delays critical repairs and influences race decisions.",
+      "stat_icon_prompt": "A clenched fist pushing away an outstretched hand, with kite strings tangled around both, set against a twilight dock background.",
+      "stat_icon_png": "🛑",
+      "facility_name": "The dockside shed where she secretly repairs her kite; the mental edge during qualifying judges' offers.",
+      "training_desc": "Daily drills of turning away offered scraps; snap-at-neighbor reactions; suppressing moments of near-acceptance while her kite frays.",
+      "high_desc": "\"Her pride stands like an unmovable wall; she turns away free sail repairs even as her kite frays, believing self-reliance is the only honor, and mutters 'I don't owe anyone anything' between laps.\"",
+      "low_desc": "\"She accepts a single scrap of string, then immediately discards it, muttering about 'owed favors,' her hands trembling from suppressed desperation, the kite's tear growing with every refused patch.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "wind_loom_intuition",
+      "name": "Wind-loom Intuition",
+      "desc": "Her innate, tactile ability to sense wind pressure, direction shifts, and sail tension needed to keep her kite airborne, honed by years of solo rebuilding without instruments.",
+      "stat_icon_prompt": "A kite string flowing into a swirling wind pattern, with a hand feeling the breeze, the silver braid visible in the foreground.",
+      "stat_icon_png": "🌬️",
+      "facility_name": "The gusty canyons between dock berths; early-morning wind tunnels along the harbor.",
+      "training_desc": "Hours of running her kite through unpredictable gusts, feeling the pull through her grease-stained flight gloves, adjusting her silver-braided stance by feel alone, never using wind gauges.",
+      "high_desc": "\"She reads a gust before it forms; her kite arcs perfectly through the canyon wind, every movement instinctive, the silver braid whipping in sync with airflow as if she's part of the wind itself.\"",
+      "low_desc": "\"She misjudges a shift, the kite lurches, ropes go slack; she overcorrects, tangles the silver braid, and the kite dips low, nearly crashing into the dock, her sarcastic muttering lost in the flapping canvas.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "improvisation_grit",
+      "name": "Improvisation Grit",
+      "desc": "Her capacity to repair, modify, and rebuild her kite under extreme pressure with limited tools, time, and no external guidance—reflecting her arc from rejecting help to secretly integrating prototype sails.",
+      "stat_icon_prompt": "A needle and thread weaving through a torn kite silhouette against a stormy sky, grease drips on the thread.",
+      "stat_icon_png": "🧵",
+      "facility_name": "The cramped, grease-stained shed behind her family's berth; storm-test sites during volatile weather.",
+      "training_desc": "Midnight sewing with torn sails using whatever thread is at hand; patching sail tears in the dark; integrating a prototype sail incognito while maintaining the \"self-built\" lie to judges and fans.",
+      "high_desc": "\"With grease-stained gloves and a needle, she splices a torn sail mid-storm, the kite instantly stabilizing; onlookers assume it's her usual magic, not borrowed tech, and she smiles her dry, genuine smile.\"",
+      "low_desc": "\"She sews a patch crooked in her fatigue, the sail tears further mid-run, the kite spirals out of control; she discards the kite in frustration, muttering about cursed luck and her own 'stupidity.'\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "debt_stakes_resilience",
+      "name": "Debt-stakes Resilience",
+      "desc": "Her psychological and physical endurance under the crushing weight of her family's dock debts, measuring how the deadline fuels her performance or drags her down.",
+      "stat_icon_prompt": "A scale balancing a kite against a dock warehouse, with coins and waves shifting the balance, the horizon of the Halcyon Cup in the background.",
+      "stat_icon_png": "⚓️",
+      "facility_name": "The Halcyon Cup qualifying arena; the dock syndicates' threat zones where berth seizure looms.",
+      "training_desc": "Surviving qualifying rounds while creditors watch; training with the knowledge that one failure means losing her family's berth; maintaining composure under syndicate threats and crosswind pressure.",
+      "high_desc": "\"The debt deadline fuels every movement; she sails through the fiercest crosswinds with cold determination, her eyes locked on the cup as the only way out for her family, her sarcasm sharp but focused.\"",
+      "low_desc": "\"She stares at the qualifying course, hands shaking not from cold but from the thought of her family's berth being seized; her kite feels heavier, her movements sluggish, the weight of unpaid debts dragging her down like anchor rope.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    }
+  ],
+  "events": [
+    {
+      "id": "story_1",
+      "name": "Dockside Foundry",
+      "desc": "Mira scavenges scrap steel and sail remnants refusing any neighbors handout as she fathers her fathers kite anew.",
+      "story": [
+        "She stitches ribbons onto the kite frame glaring at any dockhand who offers spare sailcloth.",
+        "Her fathers ledger of debts fuels each knot her pride refusing charity's touch.",
+        "The half-rebuilt kite hangs in the shed a testament to stubborn independence."
+      ],
+      "turn": 1,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_2",
+      "name": "Qualifying Dawn",
+      "desc": "Mira launches her kite in qualifying dry wit deflecting judges tuning advice.",
+      "story": [
+        "The qualifying arena buzzes as Mira sends her kite aloft her sarcasm sharp when a veteran suggests sail tension adjustments.",
+        "She declines the tip insisting My father's design knows the wind better than any handbook leaving the kite to lag behind polished competitors.",
+        "Undeterred she laughs Let them race with their instruments I'll race with instinct her pride fueling the stubborn push forward."
+      ],
+      "turn": 4,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_1",
+      "name": "The Pride Threshold",
+      "desc": "A storm tears Mira's sail a dockhand offers patches testing her pride barrier.",
+      "story": null,
+      "turn": 9,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "pride_barrier",
+        "threshold": 45,
+        "fatal_on_fail": true,
+        "pass_desc": "Mira's pride barrier dips just enough she accepts the dockhand's offer the kite's patch applied with careful hands her resolve tested but holding.",
+        "fail_desc": "Mira snaps at the dockhand rejecting the repair materials outright her pride barrier holding firm at 45 the tear left unpatched and the qualifier risk mounting.",
+        "pass_delta": {
+          "pride_barrier": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_3",
+      "name": "Night's Repair",
+      "desc": "Mira tears her sail further sewing through the night rather than accept help.",
+      "story": [
+        "Midnight rain hammers the docks as Mira threads needle through her fathers torn sail the grease-stained thread her only companion each stitch a silent refusal of charity.",
+        "She knots the patch tight refusing the dockhand's silent presence pride warping the repair into a fragile thing that might fail under tomorrow's gusts.",
+        "The torn sail flaps like a wounded wing and Mira's jaw sets hard she will risk qualifier failure rather than owe a debt to anyone's kindness."
+      ],
+      "turn": 11,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_4",
+      "name": "Canyon Crash",
+      "desc": "Mira wipes out in gusty canyons refusing rival wind-data.",
+      "story": [
+        "The gusty canyon winds seize Mira's kite and despite her intuition she refuses wind-data from a rival team her pride refusing to borrow eyes from competition.",
+        "Her kite spirals crashing into the sand she rises dusty and battered the lost time stinging more than bruises a grudging spark igniting that pride may yet cost her the cup.",
+        "She dusts herself off the realization settling like grit she must learn to ask or lose everything she fought to protect."
+      ],
+      "turn": 13,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_2",
+      "name": "The Prototype Offer",
+      "desc": "A former teammate offers a prototype sail Mira hesitates then accepts incognito.",
+      "story": null,
+      "turn": 18,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "debt_stakes_resilience",
+        "threshold": 45,
+        "fatal_on_fail": true,
+        "pass_desc": "Mira's debt-stakes resilience wavers she accepts the prototype sail incognito integrating it under cover of night her dry humor masking the guilt of breaking her self-built vow.",
+        "fail_desc": "Mira rejects the prototype offer outright her debt-stakes resilience holding firm at 45 the opportunity slipping away as her kite remains technologically stagnant against rising competitors.",
+        "pass_delta": {
+          "debt_stakes_resilience": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_5",
+      "name": "Sponsorship's Shadow",
+      "desc": "Fans offer live sponsorship Mira refuses on air cutting off future support.",
+      "story": [
+        "Mid-seminal a commentator floats live sponsorship the crowd cheering as Mira's name flashes on screen her kite carving a perfect arc against the sky.",
+        "Mira's voice cuts through I don't need your charity her sarcasm sharp the offer rejected on air the potential race-day support she'll later need slipping silently away.",
+        "The refusal earns roars of approval from purists but behind the smile she knows she has boxed herself in the kite's upgrades finite without the support she spurned."
+      ],
+      "turn": 20,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_6",
+      "name": "Final Lap Desperation",
+      "desc": "Halcyon Cup final lap kite failing must accept charity or forfeit.",
+      "story": [
+        "The final lap of the Halcyon Cup unfurls with brutal crosswinds Mira's kite sputtering the engine of her pride stuttering as debts loom larger than the horizon.",
+        "A sudden equipment failure grounds her kite mid-lap the crowd's mocking cheers echoing as she realizes the only fix is the charity she once spurned.",
+        "With time bleeding and debts threatening to claim her family's berth Mira swallows her pride accepting live assistance from the very crowd she mocked the repair swift and sure her sarcasm turning to genuine relief as the kite catches the wind anew."
+      ],
+      "turn": 25,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_3",
+      "name": "Wind's Edge",
+      "desc": "Final lap crosswinds test her wind-loom intuition.",
+      "story": null,
+      "turn": 27,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "wind_loom_intuition",
+        "threshold": 45,
+        "fatal_on_fail": true,
+        "pass_desc": "Mira's wind-loom intuition peaks she navigates the final crosswinds with flawless tension the kite singing through the air as she draws on years of solo harnessing without instruments.",
+        "fail_desc": "Mira's intuition falters against the brutal crosswinds the kite lurches her pride barrier preventing quick collaboration and the finish slips beyond reach as debts loom.",
+        "pass_delta": {
+          "wind_loom_intuition": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "random_01",
+      "name": "Harbor's reluctant gust",
+      "desc": "An unnatural wind deposits a weathered sail at Mira's feet, testing her pride against her kite's need.",
+      "story": [
+        "Mira works in her grease-stained shed, the incomplete kite a barrier to her Halcyon Cup entry and the dock debts she must clear, her stubborn pride refusing any external aid",
+        "A sudden, cold gust erupts from the harbor, rattling shutters and leaving a weathered, patched sailcloth tangled outside, humming with a frequency that matches her father's lost kite",
+        "Torn by her flaw, she hesitates to accept the wind's 'charity', yet the kite's urgent need for lift pushes her to secretly splice the cloth in, feeling an unfamiliar lift that both excites and unnerves her pride"
+      ],
+      "turn": null,
+      "chance": 0.13,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "improvisation_grit": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_02",
+      "name": "Wind-Wary Offer",
+      "desc": "Dockhand offers a repaired sail, pride flares.",
+      "story": [
+        "Testing her kite in the gusty canyons between dock berths, Mira feels a sudden lull as a weary dockhand slips a freshly stitched sail through the fence, urging her to accept it before the qualifier.",
+        "Mira's eyes narrow, grip tightening on the control bar as she recalls her father's warning that charity becomes a rope around the neck; she snaps, 'I don't need your pity,' and shoves the sail away, choosing her stubborn patch-job instead.",
+        "The wind howls harder, her kite trembles and loses altitude, and a flicker of doubt crosses her face—her refusal of help already costing her altitude, yet pride keeps her jaw set and her tongue sharp."
+      ],
+      "turn": null,
+      "chance": 0.14,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_03",
+      "name": "The Phantom Sail in the Canyons",
+      "desc": "An unmarked, wind-sculpted sail materializes in Mira's testing cove, humming with latent power.",
+      "story": [
+        "Mira pilots her kite through the gusty canyons between dock berths, chasing an elusive wind shear that threatens to destabilize her rebuilt wing.",
+        "A faint, silver-threaded sail materializes from the mist, humming with a resonance that syncs eerily with her own kite's frame, suggesting a design ahead of her time.",
+        "Her pride_barrier flares as the sail's provenance is unknown; her wind_loom_intuition screams that integrating it could vault her past the qualifying threshold, but accepting it feels like surrendering her self-built creed.",
+        "Mira hesitates at the cliff's edge of the canyon, the weight of her family's dock debts pressing down, as she must choose between swallowing her stubborn pride or embracing the anonymous gift that could secure her Halcyon Cup bid."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "improvisation_grit": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_04",
+      "name": "Canyon Gust and the Silent Offer",
+      "desc": "A sudden gust nearly capsizes Mira's kite as a rival silently extends aid.",
+      "story": [
+        "Mira fights a violent wind shift in the gusty canyon between dock berths, her kite trembling as she struggles to keep tension on the lines, her pride forbidding her to ask for wind data.",
+        "A rival team's dockhand signals from the sidelines, handing her a small folded map of pressure zones, but Mira snaps, turning her head away, the gesture feeling like charity she's spent a lifetime rejecting.",
+        "With the kite faltering, she recalls her father's teachings on tactile wind-sensing, grudgingly integrates the data mid-maneuver, and the kite stabilizes, her pride barrier dipping just enough to accept the unseen help."
+      ],
+      "turn": null,
+      "chance": 0.2,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_05",
+      "name": "Wind-Blessed Offering",
+      "desc": "Mira refuses free sail repair, pride nearly dooms her qualifier",
+      "story": [
+        "At the gusty canyon qualifying arena, Mira's kite strains against thinning fabric, the weight of her family's dock debts heavy as she readies for the final run.",
+        "An elderly dockhand slides a freshly woven sail strip toward her, claiming it 'holds the harbor's breath' and urges her to accept it as charity, but Mira's flaw flares—she spits a sarcastic refusal, slamming the strip away and declaring she'll trust only her own hands.",
+        "Mid-flight, her kite lurches on an unseen gust; the uneven patch she'd sewn earlier gives way, the kite nearly spirals out of control, and in a breathless moment the dock debts feel inevitable, yet Mira's dry wit kicks in, she wrestles control using only her wind-loom intuition, and limps across the finish line, pride bruised but defiant."
+      ],
+      "turn": null,
+      "chance": 0.2,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_06",
+      "name": "The Phantom Sail",
+      "desc": "A mysterious, wind-charged panel appears at Mira's shed, challenging her pride versus performance.",
+      "story": [
+        "At dawn, Mira finds an unmarked, iridescent sail panel leaning against her shed wall, pulsing with a faint, resonant wind that seems to echo her own breath.",
+        "She hesitates, recalling her flaw of treating charity like poison, but the panel's weave triggers a forgotten childhood sketch from her father's old journal, stirring buried pride and doubt.",
+        "Against her better judgment, she secretly lathes the panel into her kite under cover of night, feeling an uncanny synchronicity as the kite catches an impossible gust in the shed, lifting her spirits and her performance.",
+        "The encounter subtly weakens her pride barrier, whispering that even the fiercest rivals sometimes need unexpected aid to soar."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -3
+      },
+      "cg": null
+    },
+    {
+      "id": "random_07",
+      "name": "The Ghost Sail",
+      "desc": "A spectral sail appears at dawn, testing Mira's resolve.",
+      "story": [
+        "At dawn, a glowing sail materializes behind Mira's shed, humming with a wind pattern that matches her father's lost kite designs, stirring her pride_barrier and the looming debt_stakes_resilience.",
+        "The sail whispers her father's tuning secrets, but Mira's flaw flares; she bristles at the unsolicited aid, recalling how charity once felt like poison, and steps back as the wind turns sharp.",
+        "A sudden gust threatens to spin her kite out of control; the sail's pattern could steady it, but accepting means admitting she can't master the wind alone.",
+        "With a dry quip about ghosts needing co-pilots she secretly incorporates the pattern, pride_barrier dipping slightly as she accepts help without surrendering her self-built facade."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_08",
+      "name": "The Gilded Rope",
+      "desc": "A polished silk sail appears at Mira's shed, left as a 'gift' by an unknown admirer.",
+      "story": [
+        "Mira works grease-stained fingers on her father's kite in the dim shed, pride warring with the creeping doubt that her stubborn refusal of help is widening the gap to the Halcyon Cup.",
+        "A silent figure slips a wrapped, pristine silk sail through the curtain, leaving no trace except a note in an elegant hand: 'For the racer who needs no handout.' Mira's jaw tightens; the gesture offends her flaw, yet the sail's weight promises untapped wind-loom intuition.",
+        "Under cover of dusk, she secretly attaches the sail, her fingers trembling not from cold but from the guilty thrill of accepting charity she once spurned, feeling the kite respond with a life it hadn't weeks prior."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_09",
+      "name": "The Mocked Offer",
+      "desc": "A rival's unsolicited aid forces Mira to choose pride or survival mid-qualifier.",
+      "story": [
+        "Mid-qualifier in the gusty canyon, a sudden wind shear threatens to crash Mira's kite; a rival team's mechanic silently secures a reinforced brace to her crossbar and vanishes before she sees them.",
+        "Mira spots the brace, her pride igniting her 'charity is poison' reflex, yet the brace alone saves her kite from snapping, forcing a split-second choice between pride and progress.",
+        "She snatches the brace mid-flight, muttering a sarcastic 'thanks, captain,' and weaves it into her kite, her dry humor masking the guilt of accepting unseen help.",
+        "The brace holds through the rest of the stage, and the near-miss subtly dents her pride barrier, hinting that her stubbornness may yet cost her the Cup."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_10",
+      "name": "The Whispered Sail",
+      "desc": "A cryptic bundle arrives at the docks, testing Mira's resolve against her stubborn refusal of aid.",
+      "story": [
+        "In the grease-stained shed behind her family's berth, Mira discovers a sealed bundle of premium sailcloth and a note signed only 'F,' igniting her stubborn refusal to accept aid even as the material could fortify her kite before qualifying heats.",
+        "Under moonlight she unrolls the cloth, feeling the intricate weave whisper of a design she once sketched with a late teammate, triggering a dry, bitter laugh at the cruelty of receiving help from a ghost of her own making.",
+        "She traces the splice patterns, her fingers trembling from the agonizing pull between her flaw's poisonous rejection and the desperate need to clear her family's debts, each stitch a silent rebellion against pride.",
+        "Before dawn she secretly integrates the panel into her kite's trailing edge, the act feeling like a theft from herself, yet the wind test that evening shows her kite riding the canyon gusts with newfound confidence, a fragile truce between her stubbornness and survival."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_11",
+      "name": "Stubborn Sail in the Shed",
+      "desc": "Mira refuses aid as a critical tear threatens her qualifier chances",
+      "story": [
+        "Mira wrestles a torn sail in her grease-stained shed, pride warring with the ticking debt deadline.",
+        "A fellow dockhand offers needle and thread, but Mira snaps, \"I don't need charity,\" and sends them away, stitching the patch herself in haste.",
+        "The hurried patch fails a tension test, leaving her kite unstable, and a quiet guilt settles as she realizes her flaw may cost her the cup."
+      ],
+      "turn": null,
+      "chance": 0.24,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_12",
+      "name": "The Stubborn Sail",
+      "desc": "Mira rejects a rival's wind data, pride holds firm as her kite strains in qualifying gusts.",
+      "story": [
+        "Mid-qualifying gusts threaten Mira's kite as she navigates the canyon course, her pride preventing her from accepting wind-data from a rival team, a refusal rooted in her hatred of charity.",
+        "The kite falters, tension rising as she wrestles controls alone, the weight of her family's dock debts pressing with every lull, her dry humor thickening the strain.",
+        "Pride warring with desperation, she nearly loses the run but spots a tear forming, the guilt of rejecting help warring with the need to press on.",
+        "She secretly integrates a minor adjustment from the rival's data mid-flight, the kite stabilizing as she mutters a sarcastic quip, pride dented but performance saved."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_13",
+      "name": "Stubborn Seams",
+      "desc": "Pride clashes with damage at the dockside shed",
+      "story": [
+        "At the grease-stained shed behind her family's berth, a sudden squall tears her kite's canvas while she's finalizing repairs.",
+        "She snaps at the dockhand who offers spare sail material, pride flaring as she insists she needs no charity, her hands trembling from forcing the tear shut with fishing line.",
+        "As dusk falls and the kite wobbles, she reluctantly accepts the scrap, the uneven patch weighing on her conscience and signaling a rare crack in her stubborn resolve."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_14",
+      "name": "The Kite's Echo",
+      "desc": "Mira's rebuilt kite hums with her father's old tuning frequency, forcing a silent battle between her pride and the kite's need for repair.",
+      "story": [
+        "At dawn in the gusty canyons between dock berths, Mira's kite begins to emit a faint, melodic hum that syncs with her own breathing, impossible since she stripped all decorative ribbons, making the kite feel alive and pull her toward an unseen wind corridor.",
+        "A translucent figure—her father's silhouette—appears in the wind, handing her a silver thread that glimmers with residual magic, whispering that the cup belongs to those who listen; Mira's pride screams to reject the charity of the dead, yet the kite falters without it.",
+        "She secretly ties the thread to the spar under cover of night, her fingers trembling, and as the kite soars smoother than ever, a quiet voice in her head says 'I knew you'd come around,' and her pride_barrier drops by one, though her sarcasm remains sharp."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_15",
+      "name": "Refused Repair",
+      "desc": "Mira rejects a dockhand's offer to fix her kite's torn sail.",
+      "story": [
+        "A grease-stained dockhand approaches Mira's berth with spare sailcloth, insisting it'll improve her canyon passage.",
+        "Mira snaps, her pride barrier flaring, refusing the charity and claiming she needs no handouts to win the Cup.",
+        "She spends the night stitching the patch in secret, the uneven seam weighing on her wind-loom intuition as she tests the kite at dawn."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_16",
+      "name": "A Ghostly Offering at the Docks",
+      "desc": "A rival secretly slips a refined sail into Mira's shed under cover of night.",
+      "story": [
+        "Midnight in the grease-stained shed between dock berths; Mira is hunched over her father's kite, stitching a torn sail by lantern light, her pride Barrier flaring as she refuses to admit she can't fix it alone.",
+        "A shadow passes the open flap; a weathered canvas bundle is slid inside, accompanied by a note: 'For the racer who remembers how to listen to the wind.' Mira's dry humor flickers, but her stubbornness flares—she almost tosses it, then hesitates, feeling the weight of her family's dock debts.",
+        "She unfurls the sail at dawn; the wind-loom intuition instantly recognizes the refined tension, and a strange guilt gnaws at her, knowing she's accepting the very charity she once spurned, yet the kite feels alive, promising a chance at the Halcyon Cup."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_17",
+      "name": "Stubborn Sail",
+      "desc": "Mira spurns offered aid, reinforcing her pride barrier during a wind test.",
+      "story": [
+        "High above the gusty canyons between dock berths, Mira's kite rattles as wind shifts unpredictably, her athletic skill straining to keep the canvas steady.",
+        "A weathered dockhand calls up, offering spare tension rods, but Mira snaps mid-maneuver, \"I've sailed solo my whole life, captain—no charity needed,\" and waves the help away, pride flaring louder than the gale.",
+        "Later, the omitted rods cause a subtle fray in the sail's seam; Mira grits her teeth, sewing the patch in exhaustion, the flaw of refusing aid quietly deepening her resistance."
+      ],
+      "turn": null,
+      "chance": 0.23,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_18",
+      "name": "Reluctant Canvas",
+      "desc": "Mira rejects offered sail cloth, later secrets its integration into her kite.",
+      "story": [
+        "Midnight at the grease-stained shed behind her family's berth: a dockhand offers fresh sail canvas to repair Mira's storm-torn kite; pride flares, she snaps \"I don't beg for scraps\" and sends the canvas away, the dockhand's disappointed stare lingering.",
+        "Hours later, alone: Mira uncovers the canvas, traces its familiar weave, and feels guilt warring with desperation; she secretly patches her kite under cover of darkness, knowing the repair feels like surrendering her flaw but fearing qualifier failure.",
+        "Early morning qualifying horizon: Mira mounts the repaired kite, its tension different; she jokes with dry wit to judges, but a quiet guilt lingers, her pride_barrier quietly weakened by the secret integration she can't admit."
+      ],
+      "turn": null,
+      "chance": 0.14,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_19",
+      "name": "The Whispering Sail",
+      "desc": "An anonymous bundle of wind-strings appears at Mira's shed, forcing her to choose between pride and the kite's survival.",
+      "story": [
+        "In the cramped, grease-stained shed behind her family's berth, Mira discovers a sealed bundle of high-tensile silk wind-strings, faintly pulsing with residual aura, left anonymously at her doorstep.",
+        "Her instinct screams that charity is poison, yet the silk's weave matches the exact tension her kite needs for the gusty canyon qualifying stage, triggering memories of the prototype sail she once designed with a teammate.",
+        "She secretly integrates the silk into her kite under cover of night, her dry humor masking the guilt as the kite responds with newfound grace, though pride whispers she's compromised her self-built promise."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_20",
+      "name": "The Ghost Sail",
+      "desc": "A phantom kite materializes at dawn, urging Mira to abandon her pride for a fleeting speed advantage.",
+      "story": [
+        "At sunrise in the gusty canyons between dock berths, Mira feels an unnatural wind press against her unfinished kite, the pressure strange and insistent, stirring both competitive fire and the familiar sting of her pride_barrier.",
+        "Inside her grease-stained shed, she hesitates to touch the hovering, tattered sail, her dry humor masking the guilt and fear that accepting it would feel like surrendering to the charity she treats like poison, yet the kite's silence nags at her Halcyon Cup goal.",
+        "She secretly integrates the ghost sail's tension data under cover of night, her improvisation_grit weaving the alien fabric into her father's design, feeling the kite respond with eerie precision as the pride_barrier cracks just enough to let performance rise, even as she mocks the sky's generosity."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -0.1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_21",
+      "name": "Phantom Panel at Dusk",
+      "desc": "An unknown repair surfaces for Mira's kite, forcing a clash between her pride and her kite's needs.",
+      "story": [
+        "Late night at the dockside shed, Mira discovers an unmarked, high-tension sail panel folded on her workbench, its weave instantly recognizable to her father's designs; her pride_barrier flares, instinctively urging her to cast it into the harbor as charity she can't accept.",
+        "As she reaches to discard it, a sudden wind lull crashes her kite's altitude during a pre-qualifier test; the fear of losing her Halcyon Cup chance outweighs her stubbornness, and she hesitates, feeling the weight of her family's dock debts.",
+        "With grim determination, she sews the panel into her kite by lantern light, her improvisation_grit pushing her fingers through grease and fatigue; the act softens her resistance, and a quiet shift in her pride_barrier leaves her more open to the unseen help that might save her campaign."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_barrier": -1
+      },
+      "cg": null
+    }
+  ]
+}

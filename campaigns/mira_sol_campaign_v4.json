@@ -1,0 +1,630 @@
+{
+  "id": "",
+  "name": "Halcyon Skies: Mira's Gauntlet",
+  "desc": "In the floating skyport of Veyra, former kite-racer Mira Sol secretly rebuilds her father's racing kite to enter the Halcyon Cup and clear her family's mounting dock debts, despite being banned from the league. Each race tests her pride, her stubborn refusal of help, and her growing need for teamwork as stakes and debts double.",
+  "persona": {
+    "id": "mira_sol",
+    "name": "Mira Sol",
+    "nickname": "",
+    "short_desc": "Former competitive kite-racer from the floating skyport city of Veyra. She secretly rebuilt her racing kite to enter the Halcyon Cup and clear her family's mounting dock debts despite being banned from the league after a crash.",
+    "long_desc": null,
+    "base_prompt": "silver braid, green eyes, flight gloves, red scarf",
+    "appearance": "silver braid, green eyes, grease-stained flight gloves, patched red scarf",
+    "speech_style": "short flat sentences, sarcastic asides, calls everyone \"captain\" when annoyed",
+    "traits": [
+      "stubborn",
+      "dry-humored",
+      "fiercely loyal",
+      "hates asking for help"
+    ],
+    "goal": "to clear her family's dock debts",
+    "flaw": "hates asking for help and treats charity like poison",
+    "sprites": null,
+    "full_picture": null
+  },
+  "stats": [
+    {
+      "id": "pride_restraint",
+      "name": "Pride Restraint",
+      "desc": "Internal metric of how urgently she prioritizes personal pride over team survival during the Halcyon Cup.",
+      "stat_icon_prompt": "A golden kite string tied to an anchor, slowly loosening as the anchor floats away.",
+      "stat_icon_png": "🪢",
+      "facility_name": "Veyra’s lower docks workshop & Halcyon Cup briefing room",
+      "training_desc": "Structured reflection sessions after each qualifier, tracking pride-driven choices and their consequences.",
+      "high_desc": "\"She paused mid-sentence, choosing the team’s lead over a jab at the referee, pride yielding to purpose.\"",
+      "low_desc": "\"She’d sink her own kite before admitting a mechanic’s fix was better, pride louder than sense.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "collaborative_threshold",
+      "name": "Collaborative Threshold",
+      "desc": "The point at which she shifts from viewing help as poison to seeing it as necessary wind under her kite.",
+      "stat_icon_prompt": "Two gloved hands meeting, kite string looping between them, tension releasing.",
+      "stat_icon_png": "🤝",
+      "facility_name": "The Halcyon Cup pit crew quarters & ally debriefs",
+      "training_desc": "Forced pairing drills with the mechanic she previously insulted, graded on mutual kite stability.",
+      "high_desc": "\"She handed the wrench to a teammate without a trace of sarcasm, trust clicking into place.\"",
+      "low_desc": "\"She snapped 'captain' at every turn, driving allies away and treating charity like poison.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "kite_intuition",
+      "name": "Kite Intuition",
+      "desc": "Her gut-level command of wind flow, sail tension, and micro-adjustments during high-speed flight under pressure.",
+      "stat_icon_prompt": "A silver kite silhouette cutting through stylized wind lines, trailing sparks.",
+      "stat_icon_png": "🪁",
+      "facility_name": "Veyra’s sky-wind tunnels & cliffside launch platforms",
+      "training_desc": "Simulated qualifier runs with increasing wind shear, first solo, then with crew input overlay.",
+      "high_desc": "\"She rode the gusts like a second skin, kite singing under her gloves, every pull precise and timed.\"",
+      "low_desc": "\"The kite bucked; she overcorrected, sending it into a nosedive alone, wind mocking her pride.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    },
+    {
+      "id": "sarcasm_resonance",
+      "name": "Sarcasm Resonance",
+      "desc": "The effect of her dry, flat quips and \"captain\" asides on teammate morale and race dynamics.",
+      "stat_icon_prompt": "A thought bubble filled with sarcastic quotation marks, cracking like glass under pressure.",
+      "stat_icon_png": "💨",
+      "facility_name": "Docks mess hall & race commentary booths",
+      "training_desc": "Conscious phrasing exercises with mechanic partner, replacing \"captain\" asides with direct praise.",
+      "high_desc": "\"Her quips became inside jokes, bonding the crew mid-flight, laughter lifting kite tension.\"",
+      "low_desc": "\"She snapped 'captain' at every turn, driving allies away and triggering avoidable mechanical hiccups.\"",
+      "growth_factor": 1.0,
+      "cutin": null
+    }
+  ],
+  "events": [
+    {
+      "id": "story_1",
+      "name": "Kite in the Making",
+      "desc": "Mira tinkers with her father’s old kite in the lower docks, driven by debt and defiance.",
+      "story": [
+        "Mira refuses to ask for help, insisting she can rebuild the kite alone despite her family's mounting debts.",
+        "She scoffs at league rules, treating them as obstacles for others, not her.",
+        "Her stubborn vow never to ask for charity fuels every adjustment she makes."
+      ],
+      "turn": 1,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_2",
+      "name": "Pseudonym in the Qualifiers",
+      "desc": "Mira enters the Halcyon Cup qualifiers under a false name, grease-stained gloves gripping the controls.",
+      "story": [
+        "Soaring under a pseudonym, Mira's sarcastic 'captain' aside to veteran racers draws glares and resistance.",
+        "Avoidable mechanical hiccup emerges as her refusal to accept help causes a last-minute fix.",
+        "She pushes forward, pride warring with the need for speed."
+      ],
+      "turn": 4,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_1",
+      "name": "Pride at the Brink",
+      "desc": "Mid-race, Mira must choose whether to accept help or let her pride drive the kite toward disaster.",
+      "story": null,
+      "turn": 9,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "pride_restraint",
+        "threshold": 45,
+        "fatal_on_fail": true,
+        "pass_desc": "Mira keeps her pride in check, accepting a teammate's minor aid without losing focus.",
+        "fail_desc": "Mira's stubborn pride leads her to reject aid, causing a critical error that escalates debt penalties.",
+        "pass_delta": {
+          "pride_restraint": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_3",
+      "name": "Exposure and Disqualification",
+      "desc": "League officials reveal Mira's banned status, publicizing her family's ledger mid-competition.",
+      "story": [
+        "The crowd learns of her banned status, and debt penalties climb sharply.",
+        "Mira's pride revolts; she sabotages her own getaway rather than appear beholden.",
+        "Her sarcasm turns sharper as she refuses help even as options dwindle."
+      ],
+      "turn": 11,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_4",
+      "name": "Wildcard Proposition",
+      "desc": "The Cup's director offers Mira a wildcard if she partners with the mechanic she insulted.",
+      "story": [
+        "Mira's dry humor nearly kills the deal, her sarcasm acting as a barrier to alliance.",
+        "A ticking deadline forces her to bite her tongue and accept reluctant cooperation.",
+        "She begins to see that partnership isn't charity, but a wind she can harness."
+      ],
+      "turn": 13,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_2",
+      "name": "Sarcasm's Edge",
+      "desc": "Mira's 'captain' aside tests the team's cohesion during a critical race moment.",
+      "story": null,
+      "turn": 18,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "sarcasm_resonance",
+        "threshold": 45,
+        "fatal_on_fail": true,
+        "pass_desc": "Mira's quips lighten the team's morale, fostering trust despite high stakes.",
+        "fail_desc": "Her sarcasm strains trust, causing a rival to exploit the rift and sabotage the kite.",
+        "pass_delta": {
+          "sarcasm_resonance": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_5",
+      "name": "Reluctant Alliance",
+      "desc": "Mira partners with the mechanic she once insulted, navigating trust and ticking deadlines.",
+      "story": [
+        "The alliance forms under a ticking deadline, Mira's humor giving way to cautious respect.",
+        "She admits that help isn't poison, but wind under her kite.",
+        "Together they navigate early challenges, her pride softening with each shared task."
+      ],
+      "turn": 20,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "story_6",
+      "name": "Strained Trust",
+      "desc": "Mira's sarcasm strains trust as the team gains ground, a rival's sabotage forces a choice.",
+      "story": [
+        "A rival's sabotage forces Mira to choose between abandoning allies or risking everything to protect them.",
+        "Her instinct flees alone, but earlier bonds compel her to stand and fight.",
+        "She chooses risk, realizing pride and help can coexist without betrayal."
+      ],
+      "turn": 25,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "gate_3",
+      "name": "Threshold Broken",
+      "desc": "Mira finally embraces teamwork, pushing her kite through the rigged storm corridor to victory.",
+      "story": null,
+      "turn": 27,
+      "chance": null,
+      "once": true,
+      "requires": null,
+      "check": {
+        "stat_id": "collaborative_threshold",
+        "threshold": 45,
+        "fatal_on_fail": true,
+        "pass_desc": "Mira crosses the collaborative threshold, accepting full team support without reservation.",
+        "fail_desc": "She flees alone, refusing help, and the kite crashes under the collapsing storm corridor.",
+        "pass_delta": {
+          "collaborative_threshold": 5
+        },
+        "fail_delta": null
+      },
+      "stat_delta": null,
+      "cg": null
+    },
+    {
+      "id": "random_01",
+      "name": "Docks Dilemma",
+      "desc": "Mira refuses help while tinkering her father's kite.",
+      "story": [
+        "Mira tinkers in Veyra's lower docks, rejecting a rival's offer to assist.",
+        "She dents the kite's frame in frustration, pride holding firm."
+      ],
+      "turn": null,
+      "chance": 0.13,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_restraint": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_02",
+      "name": "Sarcasm in the Booth",
+      "desc": "Mira's quips fluster a veteran commentator.",
+      "story": [
+        "Mira delivers a flat 'captain' aside to a veteran race commentator.",
+        "The commentator flusters, crowd laughs, tension eases."
+      ],
+      "turn": null,
+      "chance": 0.14,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "sarcasm_resonance": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_03",
+      "name": "Wind Shift at Cliffside",
+      "desc": "Mira micro-adjusts her kite during sudden gusts.",
+      "story": [
+        "A sudden gust knocks Mira's kite off course at the cliffside launch.",
+        "She uses kite intuition to micro-adjust sail tension mid-flight."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_intuition": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_04",
+      "name": "Collaborative Threshold",
+      "desc": "Mira accepts a teammate's offer to help.",
+      "story": [
+        "A pit crew teammate offers Mira a wrench during a mechanical hiccup.",
+        "Mira accepts, feeling the wind shift under her kite."
+      ],
+      "turn": null,
+      "chance": 0.2,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "collaborative_threshold": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_05",
+      "name": "League Exposure",
+      "desc": "Mira's ban is revealed, sparking pride.",
+      "story": [
+        "League officials expose Mira's banned status mid-qualifiers.",
+        "Her pride triggers, prompting her to sabotage her own getaway."
+      ],
+      "turn": null,
+      "chance": 0.2,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_restraint": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_06",
+      "name": "Mid-Air Repair",
+      "desc": "Mira patches her kite alone during flight.",
+      "story": [
+        "Sabotage cuts Mira's kite line mid-race, sending it spiraling.",
+        "She risks everything to patch the ribcage alone in mid-air."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_intuition": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_07",
+      "name": "Reluctant Alliance",
+      "desc": "Mira partners with the mechanic she insulted.",
+      "story": [
+        "The Cup director offers Mira a wildcard if she partners with the mechanic she insulted.",
+        "A ticking deadline forces a reluctant alliance."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "collaborative_threshold": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_08",
+      "name": "Mess Hall Quip",
+      "desc": "Mira's sarcasm boosts dock crew morale.",
+      "story": [
+        "Mira delivers a dry quip about 'captain' to the docks mess hall crew.",
+        "The crew laughs, tension eases, morale lifts."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "sarcasm_resonance": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_09",
+      "name": "Debt and Pride",
+      "desc": "Mira refuses charity, pride spikes.",
+      "story": [
+        "A creditor presses Mira for payment, offering to waive debt.",
+        "She refuses, pride flaring, 'I'd rather sink than owe.'"
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_restraint": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_10",
+      "name": "Turbulence Navigation",
+      "desc": "Mira navigates sky-wind tunnel turbulence.",
+      "story": [
+        "Mira enters the sky-wind tunnel, hitting unexpected turbulence.",
+        "She uses kite intuition to navigate the currents, gaining speed."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_intuition": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_11",
+      "name": "Pride at Start Line",
+      "desc": "Mira refuses help at race start, risking disqualification.",
+      "story": [
+        "At the Halcyon Cup start line, a rival taunts Mira about her status.",
+        "She refuses assistance, pride driving her to risk disqualification."
+      ],
+      "turn": null,
+      "chance": 0.24,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "collaborative_threshold": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_12",
+      "name": "Commentary Edge",
+      "desc": "Mira's sarcasm unnerves a rival announcer.",
+      "story": [
+        "Mira delivers a sarcastic aside to the race commentary booth.",
+        "The announcer's tone shifts, rival confidence wavers."
+      ],
+      "turn": null,
+      "chance": 0.22,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "sarcasm_resonance": 2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_13",
+      "name": "Workshop Refusal",
+      "desc": "Mira declines spare parts, pride holds.",
+      "story": [
+        "A friend offers spare parts to repair her kite in the workshop.",
+        "Mira declines, pride restraining her from accepting help."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_restraint": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_14",
+      "name": "Storm Corridor Thread",
+      "desc": "Mira threads needle through collapsing arches.",
+      "story": [
+        "Navigating a rigged storm corridor, lightning streaks near her kite.",
+        "She threads the needle through collapsing sky-arches, kite damaged but passing."
+      ],
+      "turn": null,
+      "chance": 0.18,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_intuition": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_15",
+      "name": "Help Accepted",
+      "desc": "Mira asks for help, threshold breaks.",
+      "story": [
+        "Overwhelmed by debt penalties, Mira finally asks a teammate for help.",
+        "The collaborative threshold shifts, aid flows, kite repairs."
+      ],
+      "turn": null,
+      "chance": 0.16,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "collaborative_threshold": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_16",
+      "name": "Enforcer Standoff",
+      "desc": "Mira faces league enforcer, pride tested.",
+      "story": [
+        "A league enforcer confronts Mira in the final race leg, badge gleaming.",
+        "She considers sabotage but chooses a wary alliance instead."
+      ],
+      "turn": null,
+      "chance": 0.15,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "sarcasm_resonance": -2
+      },
+      "cg": null
+    },
+    {
+      "id": "random_17",
+      "name": "Trust Test",
+      "desc": "Mira risks repair with allies' aid.",
+      "story": [
+        "A rival's sabotage forces Mira to choose between fleeing alone or risking repair with allies.",
+        "She chooses risk, allies assist, kite survives the leg."
+      ],
+      "turn": null,
+      "chance": 0.23,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "collaborative_threshold": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_18",
+      "name": "Cliffside Redux",
+      "desc": "Mira adjusts kite amid wind shift.",
+      "story": [
+        "Mid-race, a wind shift knocks Mira's kite off balance at the cliffside.",
+        "She uses kite intuition to stabilize, avoiding a crash."
+      ],
+      "turn": null,
+      "chance": 0.14,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "kite_intuition": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_19",
+      "name": "Sarcasm Resolution",
+      "desc": "Mira's quip resolves teammate tension.",
+      "story": [
+        "Mira's flat 'captain' aside to a tense teammate dissolves the silence.",
+        "The teammate smiles, trust strengthens, tension eases."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "sarcasm_resonance": -1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_20",
+      "name": "Final Repair",
+      "desc": "Mira and allies repair kite together.",
+      "story": [
+        "In the final leg, Mira's kite takes damage, allies rush to repair it together.",
+        "The shared repair turns the tide, bringing them closer to victory."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "collaborative_threshold": 1
+      },
+      "cg": null
+    },
+    {
+      "id": "random_21",
+      "name": "Pride Resolution",
+      "desc": "Mira admits pride and help coexist.",
+      "story": [
+        "After winning the Cup, Mira reflects on her journey, pride and help coexisting.",
+        "She admits that accepting aid didn't diminish her resolve."
+      ],
+      "turn": null,
+      "chance": 0.17,
+      "once": true,
+      "requires": null,
+      "check": null,
+      "stat_delta": {
+        "pride_restraint": 1
+      },
+      "cg": null
+    }
+  ]
+}
