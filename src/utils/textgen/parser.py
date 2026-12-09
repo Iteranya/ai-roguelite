@@ -9,7 +9,7 @@ import json
 import re
 
 from data import _build
-from models import Campaign, Condition, Emotion, Event, Outfit, Persona, Stat, StatCheck
+from models import Campaign, CampaignRequest, Condition, Emotion, Event, Outfit, Persona, Stat, StatCheck
 
 from .schedule import ScheduleSlot
 
@@ -166,6 +166,7 @@ def extract_scheduled_campaign(
     persona: Persona,
     stats: list[Stat],
     slots: list[ScheduleSlot],
+    request: CampaignRequest | None = None,
 ) -> Campaign:
     """Scheduled-events JSON -> Campaign.
 
@@ -219,12 +220,25 @@ def extract_scheduled_campaign(
 
         events.append(ev)
 
+    # The builder AI resolves the human's REQUESTS into campaign data:
+    # its output request wins field by field, human ask is the fallback.
+    resolved = _build(CampaignRequest, data.get("request") or {})
+    if request is not None:
+        for f in ("player_role", "character_role", "relationship", "campaign_request", "glossary_request"):
+            if not getattr(resolved, f):
+                setattr(resolved, f, getattr(request, f))
+        if not resolved.worldbuilding:
+            resolved.worldbuilding = request.worldbuilding
+    if not (resolved.player_role or resolved.character_role or resolved.relationship
+            or resolved.campaign_request or resolved.worldbuilding):
+        resolved = request
     return Campaign(
         name=data.get("name") or "",
         desc=data.get("desc") or "",
         persona=persona,
         stats=stats,
         events=events,
+        request=resolved,
     )
 
 

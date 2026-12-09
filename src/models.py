@@ -129,6 +129,26 @@ class Event:
 
 
 @dataclass
+class WorldTerm:
+    term: str = "" # e.g. a currency, a guild, a place
+    definition: str = "" # what it means in this world — glossary entry for builder + narrator
+
+
+@dataclass
+class CampaignRequest:
+    # HUMAN -> BUILDER AI input (the requests), resolved by the builder
+    # into Campaign.request — the data the CAMPAIGN AI consumes.
+    # Required before building; worldbuilding definitions are optional
+    # hints — the builder authors the final definitions.
+    player_role: str = "" # who the player is (e.g. fixer, coach's assistant, rival handler)
+    character_role: str = "" # who the character is in this campaign (arc function, e.g. the disgraced racer)
+    relationship: str = "" # player ↔ character (e.g. partners — the player helps the character)
+    campaign_request: str = "" # free-text brief: the campaign goal, tone, must-haves, don'ts
+    glossary_request: str = "" # free-text ask to the builder: what the glossary should cover (open-ended, NOT a list)
+    worldbuilding: list[WorldTerm]|None = None # RESOLVED glossary list in campaign JSON — builder-authored entries
+
+
+@dataclass
 class Campaign:
     id: str = ""
     name: str = ""
@@ -136,3 +156,4 @@ class Campaign:
     persona: Persona|None = None
     stats: list[Stat]|None = None
     events: list[Event]|None = None # The whole story, in order
+    request: CampaignRequest|None = None # Resolved campaign data for the CAMPAIGN AI (roles, relationship, glossary)

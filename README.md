@@ -99,7 +99,7 @@ Implemented so far (playable end-to-end in terminal and browser):
   KoboldCpp/OpenAI/Google + custom endpoint; the key stays
   server-side), and token-streamed narration with a live status
   indicator.
-* **Runtime narration (`narration_prompts.py` + `trainer_prompts.py`)**
+* **Runtime narration (`trainer_prompts.py`)**
   — the engine resolves the moment first; the LLM only flavours
   prose and never sees exact numbers (stat *levels* only). Two prompt
   sets: the original third-person narration (kept as fallback) and
@@ -158,7 +158,7 @@ src/
       schedule.py      deterministic campaign schedule (no LLM)
       parser.py        simple-format + JSON parsers, slot enforcement
       generator.py     6-step campaign pipeline
-      narration_prompts.py  third-person runtime narration (fallback)
+      unused/narration_prompts.py  archived third-person set (not routed)
       trainer_prompts.py    partner-POV runtime scenes (routed by serve.py)
       image_prompts.py image prompt templates (tweak zone)
       imagegen.py      sprite/cutin/CG prompt pipeline
@@ -200,7 +200,7 @@ what remains is ingestion, images, and depth features.
       outcome first (actions, rolls, checks, deltas); the narrator
       only plays the scene — partner-POV prompts in
       `trainer_prompts.py` (routed by `serve.py`), third-person set
-      in `narration_prompts.py` kept as fallback. The model never
+      set archived in `unused/`. The model never
       sees exact numbers, only stat levels and qualitative hints.
 - [x] Continuity: recent prose (last 4 turns) + established-facts
       ledger (last 3) are fed back into every prompt; opening turns

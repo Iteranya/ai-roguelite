@@ -21,3 +21,6 @@ wheels/
 # Environment variables & secrets
 .env
 .env.*
+
+# Campaign files — generated locally, not tracked
+campaigns/

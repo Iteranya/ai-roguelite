@@ -99,9 +99,9 @@ flowchart TD
         B2["rest_scene_prompt()<br/>partner suggests a break · 1 sentence, max 35 words"]
         B3["event_scene_prompt()<br/>partner present + helping · expand beats in order, max 140 words"]
         B4["gate_scene_prompt()<br/>pre-gate words → pass/fail moment · max 180 words"]
-        ASM["Prompt assembly — cache-friendly order, trainer_prompts.py _base()<br/>1 SYSTEM_RULES — partner addressed as 'you' · outcome locked · no numbers<br/>2 CHARACTER — persona_block + Player addressed as 'you'<br/>3 STATS — definitions incl. facility + high/low prose reads<br/>4 RECENT HISTORY — raw prose already shown<br/>5 YOUR HELP tail — tone · optional quoted line · action · engine result<br/>turn · mood · energy · current stat levels<br/>ESTABLISHED FACTS (last 3) · CHECK RESULTS as levels<br/>6 task line (+ opening note when turn ≤ 3: sizing you up as partner)"]
+        ASM["Prompt assembly — cache-friendly order, trainer_prompts.py _base()<br/>1 SYSTEM_RULES — partner addressed as 'you' · outcome locked · no numbers<br/>2 CHARACTER — persona_block + Player addressed as 'you'<br/>2b WORLDBUILDING — glossary from campaign request, terms as defined<br/>3 STATS — definitions incl. facility + high/low prose reads<br/>4 RECENT HISTORY — raw prose already shown<br/>5 YOUR HELP tail — tone · optional quoted line · action · engine result<br/>turn · mood · energy · current stat levels<br/>ESTABLISHED FACTS (last 3) · CHECK RESULTS as levels<br/>6 task line (+ opening note when turn ≤ 3: sizing you up as partner)"]
         LLMR{{"stream_send()<br/>utils/llm.py — SSE chunks"}}
-        CLN["clean_narration()<br/>narration_prompts.py — strip fences + labels<br/>empty reply → fallback template beats"]
+        CLN["clean_narration()<br/>trainer_prompts.py — strip fences + labels<br/>empty reply → fallback template beats"]
         SHOW["Game log — prose streamed live in index.html<br/>saved to narrationHistory + history facts"]
 
         ENG --> PAY --> SRV --> KIND
@@ -118,7 +118,7 @@ flowchart TD
     end
 
     subgraph SIDE["C · SIDE PIPELINES"]
-        ALT["narration_prompts.py — third-person original<br/>same 4 builders, no player in scene · budgets 35/35/120/180<br/>kept as the fallback set — serve.py does not route to it"]
+        ALT["unused/narration_prompts.py — ARCHIVED third-person set<br/>same 4 builders, no player in scene · budgets 35/35/120/180<br/>not routed — serve.py uses trainer_prompts.py"]
         IMG["Image prompts — image_prompts.py + imagegen.py<br/>outfit / emotion / cutin / scene text<br/>parser.py: extract_outfit · extract_emotions<br/>extract_cutin_bits · extract_scene — separate from the chain"]
     end
 

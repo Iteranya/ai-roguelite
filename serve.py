@@ -11,7 +11,9 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import threading
+from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -20,11 +22,13 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from data import _build
-from models import Event, Persona, Stat
+from models import CampaignRequest, Event, Persona, Stat, WorldTerm
 from utils.llm import OpenAICompatibleLLM
-from utils.textgen.narration_prompts import CheckOutcome, clean_narration
+from utils.textgen.generator import GenerationError, generate_campaign_from_character
 from utils.textgen.trainer_prompts import (
+    CheckOutcome,
     TrainerContext,
+    clean_narration,
     event_scene_prompt,
     gate_scene_prompt,
     rest_scene_prompt,
@@ -56,10 +60,12 @@ def _load_key() -> str:
     return ""
 
 
+# Default provider: local KoboldCpp. Override with OPENAI_BASE_URL /
+# OPENAI_MODEL env vars, the --model flag, or the provider panels.
 LLM = OpenAICompatibleLLM(
-    base_url=os.environ.get("OPENAI_BASE_URL", "https://openrouter.ai/api/v1"),
+    base_url=os.environ.get("OPENAI_BASE_URL", "http://localhost:5001/v1"),
     api_key=_load_key(),
-    model=os.environ.get("OPENAI_MODEL", "stealth/tinsel-alpha"),
+    model=os.environ.get("OPENAI_MODEL", "koboldcpp"),
     temperature=0.7,
     timeout=120,
 )
@@ -128,10 +134,76 @@ def _delete_campaign(name: str) -> dict:
     return {"file": candidate.name, "deleted": True}
 
 
+def _build_campaign(payload: dict) -> dict:
+    """Run the full builder chain (generator.py) and save the result.
+
+    Holds _LLM_LOCK for the whole build — minutes on a 4B model — so
+    narration waits meanwhile: one user, one model, no interleaving.
+    """
+    text = (payload.get("character_text") or "").strip()
+    if not text:
+        raise ValueError("character_text is required — paste the ST card text")
+    raw_req = payload.get("request") or {}
+    request = CampaignRequest(
+        player_role=raw_req.get("player_role") or "",
+        character_role=raw_req.get("character_role") or "",
+        relationship=raw_req.get("relationship") or "",
+        campaign_request=raw_req.get("campaign_request") or "",
+        glossary_request=raw_req.get("glossary_request") or "",
+        worldbuilding=[
+            WorldTerm(term=w.get("term") or "",
+                      definition=w.get("definition") or w.get("desc") or "")
+            for w in (raw_req.get("worldbuilding") or [])
+            if isinstance(w, dict)
+        ] or None,
+    )
+    missing = []
+    if not request.player_role.strip(): missing.append("player's role")
+    if not request.character_role.strip(): missing.append("character's role")
+    if not request.relationship.strip(): missing.append("relationship (player ↔ character)")
+    if not request.campaign_request.strip(): missing.append("campaign brief / goal")
+    terms = [w for w in (request.worldbuilding or []) if w.term.strip()]
+    if not terms and not request.glossary_request.strip():
+        missing.append("a glossary request (free text: what the builder should define)")
+    if missing:
+        raise ValueError("required before building: " + ", ".join(missing))
+    total_turns = int(payload.get("total_turns") or 27)
+    seed_raw = payload.get("seed")
+    seed = int(seed_raw) if seed_raw not in (None, "") else None
+    provider = f"{getattr(LLM, 'model', '?')} @ {getattr(LLM, 'base_url', '?')}"
+    try:
+        with _LLM_LOCK:
+            campaign = asyncio.run(generate_campaign_from_character(
+                text, LLM, total_turns=total_turns, seed=seed, request=request))
+    except GenerationError as e:
+        raise ValueError(f"{e} | provider: {provider} "
+                         "(check the model is running there and replied in the requested shape)") from e
+    except Exception as e:
+        raise ValueError(f"{type(e).__name__}: {e} | provider: {provider}") from e
+    if campaign is None:
+        raise ValueError(f"builder returned no campaign | provider: {provider}")
+    name = (payload.get("file") or "").strip()
+    if not name:
+        base = campaign.name or (campaign.persona.name if campaign.persona else "") or "campaign"
+        slug = re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_") or "campaign"
+        name = slug + ".json"
+    result = _save_campaign(name, asdict(campaign))
+    return {**result, "name": campaign.name,
+            "events": len(campaign.events or []),
+            "stats": len(campaign.stats or [])}
+
+
 def _build_prompt(payload: dict) -> str:
     """Build the narration prompt for this moment (no LLM call yet)."""
     persona = _build(Persona, payload.get("persona") or {})
     event = _build(Event, payload["event"]) if payload.get("event") else None
+    wb_raw = ((payload.get("request") or {}).get("worldbuilding") or [])
+    worldbuilding = tuple(
+        ((w.get("term") or "").strip(),
+         (w.get("definition") or w.get("desc") or "").strip())
+        for w in wb_raw
+        if isinstance(w, dict) and (w.get("term") or "").strip()
+    )
     ctx = TrainerContext(
         persona=persona,
         mood=payload.get("mood") or "Neutral",
@@ -158,6 +230,10 @@ def _build_prompt(payload: dict) -> str:
         trainer_name=payload.get("trainer_name") or "Player",
         trainer_tone=payload.get("trainer_tone") or "Direct order",
         trainer_line=payload.get("trainer_line") or "",
+        worldbuilding=worldbuilding,
+        player_role=(payload.get("request") or {}).get("player_role") or "",
+        character_role=(payload.get("request") or {}).get("character_role") or "",
+        relationship=(payload.get("request") or {}).get("relationship") or "",
         action=payload.get("action") or "",
         result=payload.get("result") or "",
     )
@@ -193,6 +269,7 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: bytes, content_type: str):
         self.send_response(code)
         self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -250,7 +327,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path not in ("/narrate", "/narrate-stream", "/config",
-                             "/campaign-save", "/campaign-delete"):
+                             "/campaign-save", "/campaign-delete", "/build-campaign"):
             self._send(404, b"not found", "text/plain")
             return
         payload: dict = {}
@@ -266,6 +343,10 @@ class Handler(BaseHTTPRequestHandler):
                                                  payload.get("data"))).encode()
                 self._send(200, body, "application/json")
                 return
+            if self.path == "/build-campaign":
+                body = json.dumps(_build_campaign(payload)).encode()
+                self._send(200, body, "application/json")
+                return
             if self.path == "/campaign-delete":
                 body = json.dumps(_delete_campaign(payload.get("file") or "")).encode()
                 self._send(200, body, "application/json")
@@ -278,7 +359,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.dumps({"text": text}).encode()
             self._send(200, body, "application/json")
         except Exception as e:
-            if self.path in ("/config", "/campaign-save", "/campaign-delete"):
+            if self.path in ("/config", "/campaign-save", "/campaign-delete", "/build-campaign"):
                 body = json.dumps({"error": str(e)}).encode()
                 self._send(400, body, "application/json")
                 return

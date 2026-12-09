@@ -96,11 +96,11 @@
         <b style="color:#c9a35c;font-size:.9rem;">AI PROVIDER</b>
         <label class="cfg-label">Preset
           <select id="providerPreset" class="cfg-input">
+            <option value="kobold" selected>KoboldCpp (local, default)</option>
             <option value="stealth">Stealth (fast)</option>
             <option value="openrouter">OpenRouter (free)</option>
             <option value="openai">OpenAI</option>
             <option value="ollama">Ollama (local)</option>
-            <option value="kobold">KoboldCpp (local)</option>
             <option value="google">Google AI Studio</option>
             <option value="custom">Custom…</option>
           </select>
@@ -246,6 +246,7 @@ async function narrate(kind, extra = {}) {
       body: JSON.stringify({
         kind,
         persona: CAMPAIGN.persona,
+        request: CAMPAIGN.request || null,
         turn: state.turn,
         mood: MOOD_LABELS[state.mood],
         history: state.history,

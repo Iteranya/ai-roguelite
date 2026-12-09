@@ -1,3 +1,6 @@
+# ARCHIVED — third-person narration prompts, superseded by trainer_prompts.py.
+# Nothing routes here; kept for reference / possible fallback.
+# Shared helpers (CheckOutcome, _raw_prose, clean_narration) live in trainer_prompts.py.
 """On-demand narration prompts — used DURING play, not generation.
 
 TWEAK ZONE: edit the templates below freely.
@@ -22,12 +25,12 @@ Builders:
   gate_prompt()     — two short paragraphs for a gate pass/fail
 """
 
-import re
 from dataclasses import dataclass, replace
 
 from models import Event, Persona, Stat
 
-from .prompts import persona_block
+from ..prompts import persona_block
+from ..trainer_prompts import CheckOutcome, _raw_prose
 
 
 SYSTEM_RULES = """\
@@ -53,17 +56,6 @@ Hard rules:
   mechanics. Describe strength and mood qualitatively.
 - Output prose only. No titles, no labels, no markdown, no quotes
   around the whole reply."""
-
-
-@dataclass(frozen=True)
-class CheckOutcome:
-    """One decided sub-check, in words the narrator can use."""
-
-    stat_name: str
-    current: str = ""    # level reached, e.g. "High"
-    required: str = ""   # level needed, e.g. "Very High"
-    op: str = ">="
-    passed: bool = False
 
 
 @dataclass(frozen=True)
@@ -103,11 +95,6 @@ def _stats_definitions(ctx: NarrationContext) -> list[str]:
             f"via {s.training_desc} High reads as: {s.high_desc} Low reads as: {s.low_desc}"
         )
     return lines
-
-
-def _raw_prose(entry: str) -> str:
-    """Strip any caller-added 'Turn N:' label — prose goes in raw."""
-    return re.sub(r"^Turn\s+\d+:\s*", "", entry.strip())
 
 
 def _base(ctx: NarrationContext, task: str) -> str:
@@ -231,21 +218,3 @@ def gate_prompt(ctx: NarrationContext, passed: bool) -> str:
         f"Outcome flavour hint: {hint}"
     )
     return _base(ctx, task)
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Cleanup — whatever the model hands back, make it safe to print
-# ─────────────────────────────────────────────────────────────────────────────
-
-def clean_narration(reply: str, fallback: str = "") -> str:
-    text = (reply or "").strip()
-    if text.startswith("```"):
-        lines = text.splitlines()[1:]
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]
-        text = "\n".join(lines).strip()
-    for label in ("Narration:", "Prose:", "Output:", "Text:"):
-        if text.lower().startswith(label.lower()):
-            text = text[len(label):].strip()
-            break
-    return text or fallback

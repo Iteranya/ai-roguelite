@@ -16,7 +16,7 @@ Pipeline:
   Step 6 — random_events_prompt():      all random slots -> events JSON (one call)
 """
 
-from models import Persona, Stat
+from models import CampaignRequest, Persona, Stat
 
 from .schedule import ScheduleSlot, schedule_to_lines
 
@@ -64,24 +64,31 @@ ARC_TEMPLATE = """\
 Here are facts about a character:
 
 $CHARACTER_FACTS$
-
+$BRIEF$
 Write this character's story arc for a $TOTAL_TURNS$-turn game.
 Reply with ONLY a numbered list, 8-12 lines, in story order.
 Format each line as: 1. (turns X-Y) what happens
 
 The arc should: start with their ordinary life, pursue their goal,
 hit setbacks caused by their flaw, raise the stakes halfway, and end
-with the hardest challenge on the final turn."""
+with the hardest challenge on the final turn.
+
+If a CAMPAIGN REQUEST is given above, the arc must serve it: the
+goal is the campaign goal, and the roles/relationship hold
+throughout. Use worldbuilding glossary terms with their defined
+meanings."""
 
 
 def character_arc_prompt(
     persona: Persona,
     total_turns: int = 27,
+    request: CampaignRequest | None = None,
 ) -> str:
     return (
         ARC_TEMPLATE
         .replace("$TOTAL_TURNS$", str(total_turns))
         .replace("$CHARACTER_FACTS$", persona_block(persona))
+        .replace("$BRIEF$", brief_block(request))
     )
 
 
@@ -97,7 +104,7 @@ $CHARACTER_FACTS$
 Their story arc:
 
 $ARC$
-
+$BRIEF$
 List exactly 4 stats this character needs to grow to triumph over their challenge
 (for example Speed/Power for an athlete, Deduction/Patience for a
 detective). Reply with ONLY 4 blocks in this exact format,
@@ -115,14 +122,19 @@ Icon: one fitting emoji
 Growth: 1.0
 
 Id must be short lowercase snake_case. Stats unique to this character
-and this arc."""
+and this arc.
+
+If a campaign request is given, the stats must serve that brief and
+the character's role in it."""
 
 
-def stats_prompt(persona: Persona, arc: list[str]) -> str:
+def stats_prompt(persona: Persona, arc: list[str],
+                 request: CampaignRequest | None = None) -> str:
     return (
         STATS_TEMPLATE
         .replace("$CHARACTER_FACTS$", persona_block(persona))
         .replace("$ARC$", numbered(arc))
+        .replace("$BRIEF$", brief_block(request))
     )
 
 
@@ -142,6 +154,13 @@ Output shape:
 {
   "name": "campaign title",
   "desc": "premise in 2-3 sentences",
+  "request": {
+    "player_role": "resolved player role",
+    "character_role": "resolved character role",
+    "relationship": "final relationship statement the campaign AI will read",
+    "campaign_request": "the brief, resolved",
+    "worldbuilding": [{"term": "a term from the glossary request", "definition": "the definition you author for it"}]
+  },
   "events": [
     {
       "id": "story_1",
@@ -175,6 +194,13 @@ Filling rules:
   in the gate's slot line, with exactly those values.
   Delta keys must be stat ids from the stats list.
 - One event object per slot, in slot order.
+- Honor the CAMPAIGN REQUEST and GLOSSARY REQUESTS above when
+  given: roles and relationship as specified; define every requested
+  term.
+- The output "request" object is REQUIRED: resolve the human's
+  requests into final campaign data — authored glossary definitions
+  for every requested term, and the final relationship statement.
+  The campaign AI reads only this JSON, never the human's ask.
 
 === CHARACTER FACTS ===
 $CHARACTER_FACTS$
@@ -184,7 +210,7 @@ $ARC$
 
 === STATS ===
 $STATS$
-
+$BRIEF$
 === SCHEDULED SLOTS ===
 $SCHEDULE$"""
 
@@ -194,6 +220,7 @@ def scheduled_events_prompt(
     arc: list[str],
     stats: list[Stat],
     slots: list[ScheduleSlot],
+    request: CampaignRequest | None = None,
 ) -> str:
     scheduled = [s for s in slots if s.kind != "Random"]
     return (
@@ -201,6 +228,7 @@ def scheduled_events_prompt(
         .replace("$CHARACTER_FACTS$", persona_block(persona))
         .replace("$ARC$", numbered(arc))
         .replace("$STATS$", stats_block(stats))
+        .replace("$BRIEF$", brief_block(request, for_output=True))
         .replace("$SCHEDULE$", numbered(schedule_to_lines(scheduled)))
     )
 
@@ -251,6 +279,8 @@ Rules:
   ("fatal_on_fail": false), and its stat_id MUST be one of:
   $STAT_IDS$. NEVER invent a new stat name.
 - requires: usually null.
+- Honor the CAMPAIGN REQUEST / GLOSSARY REQUESTS above when
+  given (roles, relationship as resolved, defined terms as authored).
 
 === SLOTS ===
 $SLOTS$
@@ -262,7 +292,8 @@ $CHARACTER_FACTS$
 $ARC$
 
 === STATS ===
-$STATS$"""
+$STATS$
+$BRIEF$"""
 
 
 def random_events_prompt(
@@ -270,6 +301,7 @@ def random_events_prompt(
     arc: list[str],
     stats: list[Stat],
     slots: list[ScheduleSlot],
+    request: CampaignRequest | None = None,
 ) -> str:
     slot_lines = "\n".join(
         f"- {s.slot_id} chance={s.chance}"
@@ -282,12 +314,59 @@ def random_events_prompt(
         .replace("$CHARACTER_FACTS$", persona_block(persona))
         .replace("$ARC$", numbered(arc))
         .replace("$STATS$", stats_block(stats))
+        .replace("$BRIEF$", brief_block(request))
     )
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Context blocks (plain text in, plain text out — no JSON dumps)
 # ─────────────────────────────────────────────────────────────────────────────
+
+def brief_block(request: CampaignRequest | None, *, for_output: bool = False) -> str:
+    """The human's brief as plain text (steps 2/3/5/6). Empty when unset,
+    so prompts without a request are byte-identical to before.
+
+    for_output=False (steps 2/3/6): background context ONLY — no output
+    instructions. Telling a small model mid-step to author glossary
+    JSON makes it emit that JSON instead of the step's own format.
+    for_output=True (step 5 only): the authoring instructions, where
+    the output shape actually has a `request` object to fill.
+    """
+    if request is None:
+        return ""
+    lines: list[str] = []
+    roles = [
+        ("Player's role", request.player_role),
+        ("Character's role", request.character_role),
+        ("Relationship", request.relationship),
+        ("Campaign brief / goal", request.campaign_request),
+    ]
+    filled = [(label, value.strip()) for label, value in roles
+              if value and value.strip()]
+    if filled:
+        lines.append("=== CAMPAIGN REQUEST (the human's ask to you, the BUILDER — resolve it into the output JSON) ===" if for_output else "=== CAMPAIGN REQUEST (background from the human — shape your answer around this) ===")
+        lines += [f"{label}: {value}" for label, value in filled]
+        lines.append("")
+    if request.glossary_request and request.glossary_request.strip():
+        if for_output:
+            lines.append("=== GLOSSARY REQUEST (free text from the human — AUTHOR the glossary list from this) ===")
+            lines.append("Turn every needed term in that ask into {term, definition} entries in the output request.worldbuilding list.")
+        else:
+            lines.append("=== WORLDBUILDING TOPICS (background — the human wants these covered by the campaign) ===")
+        lines.append(request.glossary_request.strip())
+        lines.append("")
+    terms = [t for t in (request.worldbuilding or [])
+             if t.term and t.term.strip()]
+    if terms:
+        if for_output:
+            lines.append("=== GLOSSARY REQUESTS (terms you must DEFINE in the output JSON) ===")
+            lines += [f"- {t.term}: {t.definition.strip()}" if t.definition and t.definition.strip() else f"- {t.term}: (define this term for this world)" for t in terms]
+        else:
+            lines.append("=== WORLDBUILDING TERMS (background) ===")
+            lines += [f"- {t.term}: {t.definition.strip()}" if t.definition and t.definition.strip() else f"- {t.term}: (not yet defined)" for t in terms]
+        lines.append("")
+    return "\n".join(lines)
+
 
 def persona_block(persona: Persona) -> str:
     lines = [

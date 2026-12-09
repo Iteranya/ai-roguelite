@@ -1,17 +1,20 @@
-"""Trainer-interaction prompts — used DURING play (parallel to narration).
+"""Runtime scene prompts — THE narrative prompts, used DURING play.
 
-TWEAK ZONE: edit freely. The original third-person narration prompts
-in narration_prompts.py stay as they are; this module is the trainer
-variant, where the PLAYER is in the fiction as the character's partner.
-The only thing implied about the relationship is that the player
-helps the character.
+TWEAK ZONE: edit freely. This is the active set: the original
+third-person narration prompts with the PLAYER written into the
+fiction as the character's partner. The only thing implied about
+the relationship is that the player helps the character.
+The old third-person-only set is archived in unused/ (not routed);
+the shared helpers (CheckOutcome, _raw_prose, clean_narration)
+live here now.
 
 The contract is the same as narration: the engine decides the outcome
 first (actions, rolls, checks, deltas), the LLM only plays the scene.
 The player's tone/line are flavour inputs — mechanics stay in code.
 
 Order (for prefix caching on local models):
-  SYSTEM -> CHARACTER -> STATS -> RECENT HISTORY (raw prose)
+  SYSTEM -> CHARACTER -> WORLDBUILDING -> STATS
+  -> RECENT HISTORY (raw prose)
   -> dynamic tail (your help, result, mood/energy, stats)
 
 Builders:
@@ -21,11 +24,11 @@ Builders:
   gate_scene_prompt()     — pre-gate words -> gate outcome
 """
 
+import re
 from dataclasses import dataclass
 
 from models import Event, Persona, Stat
 
-from .narration_prompts import CheckOutcome, _raw_prose
 from .prompts import persona_block
 
 
@@ -76,6 +79,39 @@ Hard rules:
   around the whole reply."""
 
 
+# ── shared narrator helpers (moved in from the archived third-person set) ──
+@dataclass(frozen=True)
+class CheckOutcome:
+    """One decided sub-check, in words the narrator can use."""
+
+    stat_name: str
+    current: str = ""    # level reached, e.g. "High"
+    required: str = ""   # level needed, e.g. "Very High"
+    op: str = ">="
+    passed: bool = False
+
+
+
+def _raw_prose(entry: str) -> str:
+    """Strip any caller-added 'Turn N:' label — prose goes in raw."""
+    return re.sub(r"^Turn\s+\d+:\s*", "", entry.strip())
+
+
+
+def clean_narration(reply: str, fallback: str = "") -> str:
+    text = (reply or "").strip()
+    if text.startswith("```"):
+        lines = text.splitlines()[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+    for label in ("Narration:", "Prose:", "Output:", "Text:"):
+        if text.lower().startswith(label.lower()):
+            text = text[len(label):].strip()
+            break
+    return text or fallback
+
+
 @dataclass(frozen=True)
 class TrainerContext:
     """Everything the scene-writer may know about this moment."""
@@ -86,6 +122,10 @@ class TrainerContext:
     turn: int | None = None
     stats: tuple[Stat, ...] = ()    # definitions (static prefix)
     current_stats: tuple[tuple[str, str], ...] = ()  # (name, level) snapshot
+    worldbuilding: tuple[tuple[str, str], ...] = ()  # (term, definition) glossary from the campaign request
+    player_role: str = ""        # resolved roles/relationship from campaign.request
+    character_role: str = ""
+    relationship: str = ""
     check_results: tuple[CheckOutcome, ...] = ()
     recent_narration: tuple[str, ...] = ()  # raw prose already shown
     history: tuple[str, ...] = ()   # engine facts (promises, acceptances…)
@@ -107,6 +147,16 @@ def _base(ctx: TrainerContext, task: str) -> str:
         persona_block(ctx.persona),
         f"Player: addressed as 'you'" + (f" (role: {ctx.trainer_name})" if ctx.trainer_name != "Player" else ""),
     ]
+    for label, value in [("Relationship", ctx.relationship),
+                         ("Player's role", ctx.player_role),
+                         ("Character's role", ctx.character_role)]:
+        if value:
+            lines.append(f"{label}: {value}")
+    if ctx.worldbuilding:
+        lines.append("")
+        lines.append("WORLDBUILDING (use these terms exactly as defined):")
+        for term, definition in ctx.worldbuilding:
+            lines.append(f"- {term}: {definition}")
     if ctx.stats:
         lines.append("")
         lines.append("STATS (what each one means):")
@@ -200,7 +250,7 @@ def training_scene_prompt(ctx: TrainerContext, stat: Stat,
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Rest / Recreation — guide calls a break
+# Rest / Recreation — partner suggests a break
 # ─────────────────────────────────────────────────────────────────────────────
 
 def rest_scene_prompt(ctx: TrainerContext, activity: str = "Resting") -> str:
@@ -214,7 +264,7 @@ def rest_scene_prompt(ctx: TrainerContext, activity: str = "Resting") -> str:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Events — guide intervenes
+# Events — partner intervenes
 # ─────────────────────────────────────────────────────────────────────────────
 
 def event_scene_prompt(ctx: TrainerContext) -> str:
@@ -223,7 +273,7 @@ def event_scene_prompt(ctx: TrainerContext) -> str:
     if event is not None and event.check is not None:
         hint = f"\nPass hint: {event.check.pass_desc}\nFail hint: {event.check.fail_desc}"
     task = (
-        "Write a short scene (one paragraph, maximum 140 words): open with you "
+        "Write a scene, a few paragraphs long, with dialogues: open with you "
         "present and helping or intervening as given above, then these beats "
         f"unfold in order:\n"
         f"{_event_block(event) if event else ''}{hint}"
