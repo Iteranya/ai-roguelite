@@ -99,7 +99,7 @@ Implemented so far (playable end-to-end in terminal and browser):
   KoboldCpp/OpenAI/Google + custom endpoint; the key stays
   server-side), and token-streamed narration with a live status
   indicator.
-* **Runtime narration (`trainer_prompts.py`)**
+* **Runtime narration (`day_prompts.py`, reusing the `trainer_prompts.py` partner-POV assembly)**
   — the engine resolves the moment first; the LLM only flavours
   prose and never sees exact numbers (stat *levels* only). Two prompt
   sets: the original third-person narration (kept as fallback) and
@@ -116,7 +116,7 @@ Implemented so far (playable end-to-end in terminal and browser):
   (duplicate ids, unknown stat refs, gates without story). Saves
   write straight into `campaigns/` and keep the previous version as
   a `.bak`.
-* **Prompt flowchart (`prompt_flow.mmd` / `prompt_flow.html`)** —
+* **Prompt flowchart (`docs/prompt_flow.mmd` / `docs/prompt_flow.html`)** —
   Mermaid diagram of the whole pipeline above.
 * **Image prompt pipeline (`image_prompts.py` + `imagegen.py`)** —
   generates *prompts*, not images yet (sprites: one outfit × 6
@@ -159,7 +159,8 @@ src/
       parser.py        simple-format + JSON parsers, slot enforcement
       generator.py     6-step campaign pipeline
       unused/narration_prompts.py  archived third-person set (not routed)
-      trainer_prompts.py    partner-POV runtime scenes (routed by serve.py)
+      day_prompts.py        full-day scene prompts (routed by serve.py)
+      trainer_prompts.py    short-scene partner-POV variant + shared helpers
       image_prompts.py image prompt templates (tweak zone)
       imagegen.py      sprite/cutin/CG prompt pipeline
 campaigns/             campaign JSON files (drop-in, no registry)
@@ -167,7 +168,7 @@ index.html             browser game
 studio.html            Campaign Studio editor (/studio)
 serve.py               game + studio server, /narrate(-stream), /config
 play_terminal.py       terminal game launcher
-prompt_flow.mmd/.html  prompt-engineering flowchart
+docs/                prompt-engineering flowchart + audit artifacts
 ```
 
 ---
@@ -199,7 +200,7 @@ what remains is ingestion, images, and depth features.
 - [x] **LLM narration after resolution:** the engine decides the
       outcome first (actions, rolls, checks, deltas); the narrator
       only plays the scene — partner-POV prompts in
-      `trainer_prompts.py` (routed by `serve.py`), third-person set
+      `day_prompts.py` (routed by `serve.py`; each turn written as one full day in paragraphs), third-person set
       set archived in `unused/`. The model never
       sees exact numbers, only stat levels and qualitative hints.
 - [x] Continuity: recent prose (last 4 turns) + established-facts

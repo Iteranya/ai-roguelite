@@ -39,6 +39,15 @@
   .delta { color: #9db8e8; margin-left: 12px; }
   .sys { color: #9a97a3; font-style: italic; }
   .narrate-line { color: #d8c690; font-style: italic; }
+  .day-marker {
+    text-align: center; color: #c9a35c; letter-spacing: .18em; text-transform: uppercase;
+    font-size: .8rem; font-weight: 700; margin: 16px 0 8px; padding-top: 10px;
+    border-top: 1px solid #33333f; opacity: .85;
+  }
+  .thinking-line {
+    display: none; color: #8a7f5c; font-style: italic; font-size: .85rem;
+    white-space: pre-wrap; border-left: 2px solid #55503a; padding-left: 8px; margin: 4px 0;
+  }
   #narrateStatus { color: #e8c87a; font-size: .88rem; min-height: 1.2em; margin-bottom: 8px; }
   #narrateStatus:not(:empty)::after { content: " …"; animation: narratepulse 1s ease-in-out infinite; }
   @keyframes narratepulse { 50% { opacity: .35; } }
@@ -110,6 +119,9 @@
         </label>
         <label class="cfg-label">Model
           <input id="providerModel" class="cfg-input" spellcheck="false">
+        </label>
+        <label class="cfg-label">Timeout seconds (0/blank = no limit — reasoning models can take 30+ min)
+          <input id="providerTimeout" class="cfg-input" type="number" min="0" spellcheck="false" placeholder="no limit">
         </label>
         <label class="cfg-label">API key (blank = keep current)
           <input id="providerKey" class="cfg-input" type="password" autocomplete="off" placeholder="leave blank to keep saved key">
@@ -238,6 +250,7 @@ async function narrate(kind, extra = {}) {
   if (!narrationOn()) return false;
   const status = document.getElementById("narrateStatus");
   if (status) status.textContent = "AI is writing";
+  const thinkDiv = log("", "thinking-line");
   const div = log("", "narrate-line");
   try {
     const r = await fetch("/narrate-stream", {
@@ -275,6 +288,11 @@ async function narrate(kind, extra = {}) {
           try { obj = JSON.parse(line.slice(5).trim()); } catch { continue; }
           if (obj.error) throw new Error(obj.error);
           if (obj.done) { done = true; finalText = obj.text || ""; }
+          else if (obj.thinking) {
+            thinkDiv.style.display = "block";
+            thinkDiv.textContent += obj.thinking;
+            $("log").scrollTop = $("log").scrollHeight;
+          }
           else if (obj.text) {
             full += obj.text;
             div.innerHTML = esc(full).replace(/\n/g, "<br>");
@@ -283,13 +301,13 @@ async function narrate(kind, extra = {}) {
         }
       }
     }
-    if (!done || !full.trim()) { div.remove(); return false; }
+    if (!done || !full.trim()) { div.remove(); thinkDiv.remove(); return false; }
     const text = finalText || full.trim();
     div.innerHTML = esc(text).replace(/\n/g, "<br>");
     state.narrationHistory.push({ turn: state.turn, text });
     return true;
   } catch {
-    div.remove();
+    div.remove(); thinkDiv.remove();
     return false;
   } finally {
     if (status) status.textContent = "";
@@ -454,12 +472,32 @@ function endGame(won) {
 }
 
 // ── turn flow ──
+function logDayMarker() {
+  // UI-only day divider: DOM decoration, never recorded into
+  // history/narrationHistory, so the narrator never sees it.
+  const div = document.createElement("div");
+  div.className = "day-marker";
+  div.textContent = `— Day ${state.turn} —`;
+  $("log").appendChild(div);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
 async function beginTurn() {
+  logDayMarker();
   for (const ev of CAMPAIGN.events || []) {
     if (ev.turn === state.turn && !isGate(ev)) {
       if (requiresMet(ev)) await resolveEvent(ev, false);
       else log(`${esc(ev.name)} (skipped — conditions unmet)`, "sys");
     }
+  }
+  // Day 1 is the intro day: dawn story only, no player action.
+  // Roll straight into Day 2 (its marker + dawn) before awaiting input,
+  // so the first training happens on Day 2, after the Day 2 marker.
+  if (state.turn === 1 && !(CAMPAIGN.events || []).some(ev => ev.turn === 1 && isGate(ev))) {
+    state.turn = 2;
+    if (state.turn > totalTurns) { endGame(true); return; }
+    await beginTurn();
+    return;
   }
   state.awaiting = true;
   render();
@@ -586,7 +624,7 @@ const PROVIDER_PRESETS = {
   google:     { base_url: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
 };
 function providerStatusText(cfg) {
-  return `Current: ${cfg.model || "?"} @ ${cfg.base_url || "?"} ${cfg.has_key ? "(key saved)" : "(no key)"}`;
+  return `Current: ${cfg.model || "?"} @ ${cfg.base_url || "?"} ${cfg.has_key ? "(key saved)" : "(no key)"} · timeout ${cfg.timeout ? cfg.timeout + "s" : "none"}`;
 }
 async function loadProvider() {
   const status = $("providerStatus");
@@ -596,6 +634,7 @@ async function loadProvider() {
     const cfg = await r.json();
     $("providerBase").value = cfg.base_url || "";
     $("providerModel").value = cfg.model || "";
+    $("providerTimeout").value = cfg.timeout ?? "";
     status.textContent = providerStatusText(cfg);
   } catch {
     status.textContent = "Server not connected — run serve.py for narration/settings.";
@@ -607,6 +646,7 @@ async function applyProvider() {
   const payload = {
     base_url: $("providerBase").value.trim(),
     model: $("providerModel").value.trim(),
+    timeout: $("providerTimeout").value.trim() === "" ? 0 : parseInt($("providerTimeout").value, 10) || 0,
     api_key: $("providerClearKey").checked ? "" : (keyEl.value || null),
   };
   try {

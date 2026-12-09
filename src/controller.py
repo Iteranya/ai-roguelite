@@ -257,6 +257,13 @@ def run_campaign(campaign: Campaign, seed: int | None = 42,
                 else:
                     view.show_lines([f"\n>> {event.name} (skipped — conditions unmet)"])
 
+        # Day 1 is the intro day: dawn story only, no player action.
+        # The first training happens on Day 2.
+        if turn == 1 and not any(e.turn == 1 and _is_gate(e) for e in events):
+            view.show_lines(["\nDay 1 — arrival. No training today; "
+                             "the campaign begins tomorrow."])
+            continue
+
         view.show_status(
             turn, total_turns, state.energy, state.mood_label(),
             [(s, _stat_display(state.value(s.id))) for s in stats],

@@ -30,7 +30,7 @@ from dataclasses import dataclass, replace
 from models import Event, Persona, Stat
 
 from ..prompts import persona_block
-from ..trainer_prompts import CheckOutcome, _raw_prose
+from .trainer_prompts import CheckOutcome, _raw_prose
 
 
 SYSTEM_RULES = """\

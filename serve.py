@@ -2,7 +2,7 @@
 studio.html (campaign studio), /narrate, and campaign file APIs.
 
 The browser sends each finished game moment; this server builds the
-narration prompt (src/utils/textgen/trainer_prompts.py) and calls
+narration prompt (src/utils/textgen/prompts/day_prompts.py) and calls
 the LLM with the key kept server-side. Run:  python serve.py
 Then open http://127.0.0.1:8000  (studio: http://127.0.0.1:8000/studio)
 """
@@ -11,6 +11,7 @@ import argparse
 import asyncio
 import json
 import os
+import queue
 import re
 import threading
 from dataclasses import asdict
@@ -25,15 +26,13 @@ from data import _build
 from models import CampaignRequest, Event, Persona, Stat, WorldTerm
 from utils.llm import OpenAICompatibleLLM
 from utils.textgen.generator import GenerationError, generate_campaign_from_character
-from utils.textgen.trainer_prompts import (
-    CheckOutcome,
-    TrainerContext,
-    clean_narration,
-    event_scene_prompt,
-    gate_scene_prompt,
-    rest_scene_prompt,
-    training_scene_prompt,
+from utils.textgen.prompts.day_prompts import (
+    event_day_prompt,
+    gate_day_prompt,
+    rest_day_prompt,
+    training_day_prompt,
 )
+from utils.textgen.unused.trainer_prompts import CheckOutcome, TrainerContext, clean_narration
 
 ROOT = Path(__file__).resolve().parent
 INDEX = ROOT / "index.html"
@@ -67,7 +66,6 @@ LLM = OpenAICompatibleLLM(
     api_key=_load_key(),
     model=os.environ.get("OPENAI_MODEL", "koboldcpp"),
     temperature=0.7,
-    timeout=120,
 )
 
 
@@ -80,6 +78,7 @@ def _config_dict() -> dict:
         "base_url": LLM.base_url,
         "model": LLM.model,
         "has_key": bool(LLM.api_key),
+        "timeout": LLM.timeout,
     }
 
 
@@ -97,6 +96,13 @@ def _apply_config(payload: dict) -> dict:
         LLM.model = model
         if payload.get("api_key") is not None:
             LLM.api_key = payload["api_key"]
+        if "timeout" in payload:
+            raw = payload.get("timeout")
+            try:
+                val = int(raw) if raw not in (None, "") else 0
+            except (TypeError, ValueError):
+                val = 0
+            LLM.timeout = val or None
     return _config_dict()
 
 
@@ -134,12 +140,8 @@ def _delete_campaign(name: str) -> dict:
     return {"file": candidate.name, "deleted": True}
 
 
-def _build_campaign(payload: dict) -> dict:
-    """Run the full builder chain (generator.py) and save the result.
-
-    Holds _LLM_LOCK for the whole build — minutes on a 4B model — so
-    narration waits meanwhile: one user, one model, no interleaving.
-    """
+def _prepare_build(payload: dict):
+    """Validate a build payload -> (text, request, total_turns, seed, file|None)."""
     text = (payload.get("character_text") or "").strip()
     if not text:
         raise ValueError("character_text is required — paste the ST card text")
@@ -170,19 +172,15 @@ def _build_campaign(payload: dict) -> dict:
     total_turns = int(payload.get("total_turns") or 27)
     seed_raw = payload.get("seed")
     seed = int(seed_raw) if seed_raw not in (None, "") else None
-    provider = f"{getattr(LLM, 'model', '?')} @ {getattr(LLM, 'base_url', '?')}"
-    try:
-        with _LLM_LOCK:
-            campaign = asyncio.run(generate_campaign_from_character(
-                text, LLM, total_turns=total_turns, seed=seed, request=request))
-    except GenerationError as e:
-        raise ValueError(f"{e} | provider: {provider} "
-                         "(check the model is running there and replied in the requested shape)") from e
-    except Exception as e:
-        raise ValueError(f"{type(e).__name__}: {e} | provider: {provider}") from e
-    if campaign is None:
-        raise ValueError(f"builder returned no campaign | provider: {provider}")
-    name = (payload.get("file") or "").strip()
+    return text, request, total_turns, seed, (payload.get("file") or "").strip() or None
+
+
+def _provider_label() -> str:
+    return f"{getattr(LLM, 'model', '?')} @ {getattr(LLM, 'base_url', '?')}"
+
+
+def _finish_build(campaign, file_name: str | None) -> dict:
+    name = file_name
     if not name:
         base = campaign.name or (campaign.persona.name if campaign.persona else "") or "campaign"
         slug = re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_") or "campaign"
@@ -191,6 +189,29 @@ def _build_campaign(payload: dict) -> dict:
     return {**result, "name": campaign.name,
             "events": len(campaign.events or []),
             "stats": len(campaign.stats or [])}
+
+
+def _build_campaign(payload: dict) -> dict:
+    """Run the full builder chain (generator.py) and save the result.
+
+    Holds _LLM_LOCK for the whole build — minutes on a 4B model — so
+    narration waits meanwhile: one user, one model, no interleaving.
+    The chain streams internally; this entry point just doesn't
+    forward the chunks anywhere.
+    """
+    text, request, total_turns, seed, file_name = _prepare_build(payload)
+    try:
+        with _LLM_LOCK:
+            campaign = asyncio.run(generate_campaign_from_character(
+                text, LLM, total_turns=total_turns, seed=seed, request=request))
+    except GenerationError as e:
+        raise ValueError(f"{e} | provider: {_provider_label()} "
+                         "(check the model is running there and replied in the requested shape)") from e
+    except Exception as e:
+        raise ValueError(f"{type(e).__name__}: {e} | provider: {_provider_label()}") from e
+    if campaign is None:
+        raise ValueError(f"builder returned no campaign | provider: {_provider_label()}")
+    return _finish_build(campaign, file_name)
 
 
 def _build_prompt(payload: dict) -> str:
@@ -241,14 +262,14 @@ def _build_prompt(payload: dict) -> str:
     kind = payload.get("kind")
     if kind == "training":
         stat = _build(Stat, payload.get("stat") or {})
-        prompt = training_scene_prompt(ctx, stat, bool(payload.get("success")),
+        prompt = training_day_prompt(ctx, stat, bool(payload.get("success")),
                                        bool(payload.get("critical")))
     elif kind == "rest":
-        prompt = rest_scene_prompt(ctx, payload.get("activity") or "Resting")
+        prompt = rest_day_prompt(ctx, payload.get("activity") or "Resting")
     elif kind == "gate":
-        prompt = gate_scene_prompt(ctx, bool(payload.get("passed")))
+        prompt = gate_day_prompt(ctx, bool(payload.get("passed")))
     else:
-        prompt = event_scene_prompt(ctx)
+        prompt = event_day_prompt(ctx)
 
     return prompt
 
@@ -288,7 +309,7 @@ class Handler(BaseHTTPRequestHandler):
         chunks: list[str] = []
         try:
             with _LLM_LOCK:
-                for chunk in LLM.stream_send(prompt):
+                for chunk in LLM.stream_send(prompt, on_reasoning=lambda t: push({"thinking": t})):
                     chunks.append(chunk)
                     push({"text": chunk})
             push({"done": True, "text": clean_narration("".join(chunks), payload.get("fallback") or "")})
@@ -297,6 +318,52 @@ class Handler(BaseHTTPRequestHandler):
                 push({"error": str(e)})
             except Exception:
                 pass
+
+    def _build_stream(self, payload: dict):
+        """SSE build: {step}/{text} events live, then {done,result} or {error}."""
+        try:
+            text, request, total_turns, seed, file_name = _prepare_build(payload)
+        except ValueError as e:
+            self._send(400, json.dumps({"error": str(e)}).encode(), "application/json")
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+        def push(obj: dict):
+            self.wfile.write(f"data: {json.dumps(obj)}\n\n".encode())
+            self.wfile.flush()
+
+        events: queue.Queue = queue.Queue()
+
+        def worker():
+            try:
+                with _LLM_LOCK:
+                    campaign = asyncio.run(generate_campaign_from_character(
+                        text, LLM, total_turns=total_turns, seed=seed, request=request,
+                        on_step=lambda s: events.put({"step": s}),
+                        on_chunk=lambda c: events.put({"text": c}),
+                        on_thinking=lambda t: events.put({"thinking": t})))
+                events.put({"step": "saving campaign…"})
+                events.put({"done": True, "result": _finish_build(campaign, file_name)})
+            except GenerationError as e:
+                events.put({"error": f"{e} | provider: {_provider_label()} "
+                                     "(check the model is running there and replied in the requested shape)"})
+            except Exception as e:
+                events.put({"error": f"{type(e).__name__}: {e} | provider: {_provider_label()}"})
+            finally:
+                events.put(None)
+
+        threading.Thread(target=worker, daemon=True).start()
+        while True:
+            item = events.get()
+            if item is None:
+                break
+            try:
+                push(item)
+            except (BrokenPipeError, ConnectionResetError):
+                break
 
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -327,7 +394,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path not in ("/narrate", "/narrate-stream", "/config",
-                             "/campaign-save", "/campaign-delete", "/build-campaign"):
+                             "/campaign-save", "/campaign-delete", "/build-campaign",
+                             "/build-campaign-stream"):
             self._send(404, b"not found", "text/plain")
             return
         payload: dict = {}
@@ -342,6 +410,9 @@ class Handler(BaseHTTPRequestHandler):
                 body = json.dumps(_save_campaign(payload.get("file") or "",
                                                  payload.get("data"))).encode()
                 self._send(200, body, "application/json")
+                return
+            if self.path == "/build-campaign-stream":
+                self._build_stream(payload)
                 return
             if self.path == "/build-campaign":
                 body = json.dumps(_build_campaign(payload)).encode()
@@ -359,7 +430,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.dumps({"text": text}).encode()
             self._send(200, body, "application/json")
         except Exception as e:
-            if self.path in ("/config", "/campaign-save", "/campaign-delete", "/build-campaign"):
+            if self.path in ("/config", "/campaign-save", "/campaign-delete", "/build-campaign", "/build-campaign-stream"):
                 body = json.dumps({"error": str(e)}).encode()
                 self._send(400, body, "application/json")
                 return
@@ -373,10 +444,14 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--model", default=None, help="Override LLM model id")
+    parser.add_argument("--timeout", type=int, default=None,
+                        help="Per-request LLM timeout in seconds (0 = no timeout; default: OPENAI_TIMEOUT env or none)")
     args = parser.parse_args()
 
     if args.model:
         LLM.model = args.model
+    if args.timeout is not None:
+        LLM.timeout = args.timeout or None
 
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"Serving http://{args.host}:{args.port}  (model: {LLM.model or 'unset'})")

@@ -307,6 +307,7 @@
       </div>
       <div class="cols2">
         <label class="field"><span class="lbl">Model</span><input id="studioProviderModel" class="inp" spellcheck="false"></label>
+        <label class="field"><span class="lbl">Timeout seconds (0/blank = no limit)</span><input id="studioProviderTimeout" class="inp" type="number" min="0" spellcheck="false" placeholder="no limit"></label>
         <label class="field"><span class="lbl">API key (blank = keep current)</span><input id="studioProviderKey" class="inp" type="password" autocomplete="off" placeholder="leave blank to keep saved key"></label>
       </div>
       <label class="checkrow"><input type="checkbox" id="studioProviderClearKey"> clear saved key</label>
@@ -321,6 +322,7 @@
       </div>
       <button id="btnBuild" class="primary">Build Campaign</button>
       <div id="buildStatus" class="sys" style="margin-top:10px;min-height:1.2em;"></div>
+      <pre id="buildStream" class="inp" style="display:none;max-height:240px;overflow:auto;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:.82rem;margin-top:6px;"></pre>
     </section>
   </main>
 </div>
@@ -1265,8 +1267,12 @@ $("btnBuild").addEventListener("click", async () => {
   btn.disabled = true;
   status.className = "sys";
   status.textContent = "Building… steps 1–6 (facts → arc → stats → schedule → events → random pool). This can take a couple of minutes; the server builds with its configured provider and narration waits meanwhile.";
+  const streamBox = $("buildStream");
+  streamBox.style.display = "block";
+  streamBox.textContent = "";
+  let streamText = "", lastStep = "", lastKind = "";
   try {
-    const r = await fetch("/build-campaign", {
+    const r = await fetch("/build-campaign-stream", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         character_text: text,
@@ -1276,8 +1282,47 @@ $("btnBuild").addEventListener("click", async () => {
         file: $("builderFile").value.trim() || null,
       }),
     });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || "build failed");
+    if (!r.ok || !r.body) {
+      const d = await r.json().catch(() => ({}));
+      throw new Error(d.error || "build failed");
+    }
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "", data = null;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buffer.indexOf("\n\n")) >= 0) {
+        const evt = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 2);
+        for (const line of evt.split("\n")) {
+          if (!line.startsWith("data:")) continue;
+          let obj;
+          try { obj = JSON.parse(line.slice(5).trim()); } catch { continue; }
+          if (obj.error) throw new Error(obj.error);
+          if (obj.step) {
+            status.textContent = `Building — ${obj.step} … (streaming live below)`;
+            if (obj.step !== lastStep) { streamText += `\n\n—— ${obj.step} ——\n`; lastStep = obj.step; }
+          }
+          if (obj.thinking) {
+            if (lastKind !== "thinking") { streamText += "\n[thinking] "; lastKind = "thinking"; }
+            streamText += obj.thinking;
+            streamBox.textContent = streamText.slice(-6000);
+            streamBox.scrollTop = streamBox.scrollHeight;
+          }
+          if (obj.text) {
+            lastKind = "content";
+            streamText += obj.text;
+            streamBox.textContent = streamText.slice(-6000);
+            streamBox.scrollTop = streamBox.scrollHeight;
+          }
+          if (obj.done) data = obj.result;
+        }
+      }
+    }
+    if (!data) throw new Error("build stream ended without a result");
     status.className = "ok-text";
     status.textContent = `Built "${data.name}" — ${data.events} events, ${data.stats} stats — saved as ${data.file}. Opening it now…`;
     try { localStorage.removeItem(BUILDER_DRAFT_KEY); } catch {}
@@ -1302,7 +1347,7 @@ const STUDIO_PROVIDER_PRESETS = {
   google:     { base_url: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
 };
 function studioProviderStatusText(cfg) {
-  return `Current: ${cfg.model || "?"} @ ${cfg.base_url || "?"} ${cfg.has_key ? "(key saved)" : "(no key)"}`;
+  return `Current: ${cfg.model || "?"} @ ${cfg.base_url || "?"} ${cfg.has_key ? "(key saved)" : "(no key)"} · timeout ${cfg.timeout ? cfg.timeout + "s" : "none"}`;
 }
 async function loadStudioProvider() {
   const status = $("studioProviderStatus");
@@ -1312,6 +1357,7 @@ async function loadStudioProvider() {
     const cfg = await r.json();
     $("studioProviderBase").value = cfg.base_url || "";
     $("studioProviderModel").value = cfg.model || "";
+    $("studioProviderTimeout").value = cfg.timeout ?? "";
     status.textContent = studioProviderStatusText(cfg);
   } catch {
     status.textContent = "Server not connected — run serve.py for provider settings.";
@@ -1323,6 +1369,7 @@ async function applyStudioProvider() {
   const payload = {
     base_url: $("studioProviderBase").value.trim(),
     model: $("studioProviderModel").value.trim(),
+    timeout: $("studioProviderTimeout").value.trim() === "" ? 0 : parseInt($("studioProviderTimeout").value, 10) || 0,
     api_key: $("studioProviderClearKey").checked ? "" : (keyEl.value || null),
   };
   try {

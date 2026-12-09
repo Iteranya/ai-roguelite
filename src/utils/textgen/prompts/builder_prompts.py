@@ -18,7 +18,7 @@ Pipeline:
 
 from models import CampaignRequest, Persona, Stat
 
-from .schedule import ScheduleSlot, schedule_to_lines
+from ..schedule import ScheduleSlot, schedule_to_lines
 
 
 # ─────────────────────────────────────────────────────────────────────────────

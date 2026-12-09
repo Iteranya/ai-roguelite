@@ -13,8 +13,9 @@ whatever image generator comes later.
 
 from models import Campaign, Image, Outfit, Persona
 
-from . import image_prompts, parser
+from . import parser
 from .generator import LLM, _resolve
+from .prompts import image_prompts
 
 
 # ─────────────────────────────────────────────────────────────────────────────

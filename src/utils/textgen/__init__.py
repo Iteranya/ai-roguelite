@@ -25,7 +25,13 @@ from .prompts import (
     scheduled_events_prompt,
     stats_prompt,
 )
-from .trainer_prompts import (
+from .prompts.day_prompts import (
+    event_day_prompt,
+    gate_day_prompt,
+    rest_day_prompt,
+    training_day_prompt,
+)
+from .unused.trainer_prompts import (
     CheckOutcome,
     TrainerContext,
     clean_narration,
@@ -65,6 +71,10 @@ __all__ = [
     "gate_scene_prompt",
     "rest_scene_prompt",
     "training_scene_prompt",
+    "event_day_prompt",
+    "gate_day_prompt",
+    "rest_day_prompt",
+    "training_day_prompt",
     "design_campaign_schedule",
     "schedule_to_lines",
 ]
