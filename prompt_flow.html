@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Engineering Flowchart — AI Roguelite</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 16px 32px;
+    background: #121218; color: #e8e6df;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: #9a97a3; margin: 0 0 6px; font-size: .95rem; }
+  .contract {
+    border: 1px solid #c9a35c; background: #1f1d17; border-radius: 10px;
+    padding: 10px 14px; margin: 12px 0 16px; font-size: .93rem; color: #e8c87a;
+  }
+  .card {
+    background: #1c1c24; border: 1px solid #33333f; border-radius: 12px;
+    padding: 18px; overflow-x: auto;
+  }
+  .mermaid { background: transparent; }
+  .mermaid svg { height: auto; max-width: none; }
+  .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 16px; }
+  .note { background: #1c1c24; border: 1px solid #33333f; border-radius: 10px; padding: 12px 14px; font-size: .9rem; }
+  .note b { color: #e8c87a; }
+  .note code { background: #12121a; padding: 1px 5px; border-radius: 4px; font-size: .85em; }
+  .foot { color: #9a97a3; font-size: .85rem; margin-top: 14px; }
+  a { color: #e0b56a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Prompt Engineering — Flowchart</h1>
+  <p class="sub">AI Roguelite · generation chain (<code style="background:#1c1c24;padding:1px 5px;border-radius:4px;">generator.py</code>) + runtime narration (<code style="background:#1c1c24;padding:1px 5px;border-radius:4px;">trainer_prompts.py</code> via <code style="background:#1c1c24;padding:1px 5px;border-radius:4px;">serve.py</code>)</p>
+  <div class="contract">The one contract underneath everything: <b>code decides, the model flavours.</b> Turns, thresholds, chances, rolls, pass/fail and deltas are computed deterministically — the LLM only ever writes names, beats and prose into slots it did not choose.</div>
+
+  <div class="card">
+<pre class="mermaid">
+flowchart TD
+    subgraph GEN["A · CAMPAIGN GENERATION — generator.py chain, one small job per LLM call"]
+        IN1["Character card / text<br/>any format — SillyTavern card, prose, notes"]
+        P1["character_prompt()<br/>prompts.py · Step 1"]
+        L1{{"LLM call 1"}}
+        X1["extract_persona()<br/>parser.py — labeled lines, no JSON"]
+        PER["Persona<br/>persona_block() text reused by every later step"]
+        P2["character_arc_prompt()<br/>facts + 27 turns · Step 2"]
+        L2{{"LLM call 2"}}
+        X2["extract_list()<br/>parser.py — numbered lines"]
+        ARC["arc: 8–12 beats<br/>ordinary life → flaw setbacks → final turn"]
+        DEC1{"arc<br/>empty?"}
+        P3["stats_prompt()<br/>facts + arc · Step 3"]
+        L3{{"LLM call 3"}}
+        X3["extract_stats()<br/>parser.py — 4 stat blocks"]
+        STATS["4 Stat objects<br/>desc · facility · training · high/low reads · icon"]
+        DEC2{"stats<br/>empty?"}
+        ABORT["return None<br/>any empty step or any exception<br/>aborts the whole build"]
+        S4["Step 4 — NO LLM · design_campaign_schedule()<br/>schedule.py — code owns turns and balance<br/>3 acts, gate at each act end (turns 9 / 18 / 27)<br/>roles Early · Mid · Steady · Late seeded per stat<br/>levels None/Low/Medium/High/VeryHigh rolled secretly in-band<br/>monotonic per stat, squeezed under growth budget<br/>primary = highest exact, secondaries = the rest above 0<br/>story beats: 2 per act, spaced, never on/before gate turn<br/>random pool: 10 slots, chance jittered, ~3 expected fires"]
+        SLOTS["ScheduleSlot list<br/>schedule_to_lines(): one line per slot"]
+        P5["scheduled_events_prompt()<br/>facts + arc + stats + slot lines · Step 5"]
+        L5{{"LLM call 5 — JSON"}}
+        X5["extract_scheduled_campaign()<br/>parser.py enforcement:<br/>PIN id + turn per slot · gate check overwritten from slot<br/>story events: check forced null<br/>empty story → fallback beats · empty pass/fail → fallback lines"]
+        P6["random_events_prompt()<br/>ALL 10 slots in one call · Step 6<br/>diversity rule · stat ids whitelisted"]
+        L6{{"LLM call 6 — JSON"}}
+        X6["extract_random_events()<br/>parser.py enforcement:<br/>PIN id · turn=null · chance · once=true<br/>fatal forced false · id-match first, then slot order"]
+        OUT[("Campaign JSON<br/>campaigns/*.json")]
+
+        IN1 --> P1 --> L1 --> X1 --> PER
+        PER --> P2 --> L2 --> X2 --> ARC
+        ARC --> DEC1
+        DEC1 -->|"yes"| ABORT
+        DEC1 -->|"no"| P3
+        PER --> P3
+        P3 --> L3 --> X3 --> STATS
+        STATS --> DEC2
+        DEC2 -->|"yes"| ABORT
+        DEC2 -->|"no"| S4 --> SLOTS
+        SLOTS --> P5
+        PER --> P5
+        ARC --> P5
+        STATS --> P5
+        P5 --> L5 --> X5 --> OUT
+        SLOTS --> P6
+        PER --> P6
+        ARC --> P6
+        STATS --> P6
+        P6 --> L6 --> X6 --> OUT
+    end
+
+    subgraph PLAY["B · RUNTIME NARRATION — index.html + serve.py, engine decides first"]
+        ENG["Browser engine — index.html<br/>seeded RNG (seed 42) resolves the moment in code:<br/>dawn scheduled events → Train / Rest / Recreation<br/>→ 20% daily random roll → dusk gates<br/>stats · mood · energy · pass/fail · deltas — never the LLM"]
+        PAY["POST /narrate-stream payload<br/>persona · stat definitions · turn · mood label · energy hint<br/>current stat LEVELS only — exact numbers never leave the engine<br/>check results as levels · event + beats + pass/fail hints<br/>engine history facts · recent narration prose, last 4 turns"]
+        SRV["serve.py _build_prompt()<br/>payload → TrainerContext"]
+        KIND{"kind?"}
+        B1["training_scene_prompt()<br/>you help → they react → outcome · max 90 words"]
+        B2["rest_scene_prompt()<br/>partner suggests a break · 1 sentence, max 35 words"]
+        B3["event_scene_prompt()<br/>partner present + helping · expand beats in order, max 140 words"]
+        B4["gate_scene_prompt()<br/>pre-gate words → pass/fail moment · max 180 words"]
+        ASM["Prompt assembly — cache-friendly order, trainer_prompts.py _base()<br/>1 SYSTEM_RULES — partner addressed as 'you' · outcome locked · no numbers<br/>2 CHARACTER — persona_block + Player addressed as 'you'<br/>3 STATS — definitions incl. facility + high/low prose reads<br/>4 RECENT HISTORY — raw prose already shown<br/>5 YOUR HELP tail — tone · optional quoted line · action · engine result<br/>turn · mood · energy · current stat levels<br/>ESTABLISHED FACTS (last 3) · CHECK RESULTS as levels<br/>6 task line (+ opening note when turn ≤ 3: sizing you up as partner)"]
+        LLMR{{"stream_send()<br/>utils/llm.py — SSE chunks"}}
+        CLN["clean_narration()<br/>narration_prompts.py — strip fences + labels<br/>empty reply → fallback template beats"]
+        SHOW["Game log — prose streamed live in index.html<br/>saved to narrationHistory + history facts"]
+
+        ENG --> PAY --> SRV --> KIND
+        KIND -->|"training"| B1
+        KIND -->|"rest / recreation"| B2
+        KIND -->|"event"| B3
+        KIND -->|"gate"| B4
+        B1 --> ASM
+        B2 --> ASM
+        B3 --> ASM
+        B4 --> ASM
+        ASM --> LLMR --> CLN --> SHOW
+        SHOW -.->|"next moment: prose + facts feed back in"| PAY
+    end
+
+    subgraph SIDE["C · SIDE PIPELINES"]
+        ALT["narration_prompts.py — third-person original<br/>same 4 builders, no player in scene · budgets 35/35/120/180<br/>kept as the fallback set — serve.py does not route to it"]
+        IMG["Image prompts — image_prompts.py + imagegen.py<br/>outfit / emotion / cutin / scene text<br/>parser.py: extract_outfit · extract_emotions<br/>extract_cutin_bits · extract_scene — separate from the chain"]
+    end
+
+    LLMCLI["utils/llm.py — OpenAICompatibleLLM<br/>stdlib urllib · POST /chat/completions · stream + non-stream<br/>works for any OpenAI-compatible endpoint<br/>OpenRouter · Ollama · KoboldCpp · OpenAI · Google AI Studio<br/>_resolve(): client instance OR bare async callable<br/>API key server-side only — never sent to the browser"]
+
+    L1 -.-> LLMCLI
+    L2 -.-> LLMCLI
+    L3 -.-> LLMCLI
+    L5 -.-> LLMCLI
+    L6 -.-> LLMCLI
+    LLMR -.-> LLMCLI
+
+    classDef llm fill:#3a3320,stroke:#c9a35c,color:#e8c87a
+    classDef code fill:#17171f,stroke:#55556a,color:#e8e6df
+    classDef data fill:#1d2b1d,stroke:#7fb069,color:#d8e8d0
+    classDef warn fill:#2b1d1d,stroke:#c05c5c,color:#e8c0c0
+    class L1,L2,L3,L5,L6,LLMR llm
+    class P1,P2,P3,P5,P6,X1,X2,X3,X5,X6,S4,SRV,B1,B2,B3,B4,ASM,CLN,ENG,PAY code
+    class PER,ARC,STATS,SLOTS,SHOW,OUT data
+    class ABORT warn
+</pre>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>Generation (A)</b> — five LLM calls, each asked for exactly one small shape: labeled lines → numbered list → stat blocks → JSON filling fixed slots. Step 4 is pure code; the parser then <b>overwrites</b> slot fields on whatever the model returned, so balance survives model drift.</div>
+    <div class="note"><b>Runtime (B)</b> — the browser engine resolves the moment first, then asks for prose. The prompt is ordered static-first for prefix caching on local models; the dynamic tail carries levels only, never exact numbers. Shown prose feeds back as RECENT HISTORY.</div>
+    <div class="note"><b>Failure behaviour</b> — generation: any empty step or exception returns <code>None</code>. Runtime: narration off, server down, or empty reply all fall back to the campaign's template beats, so the game never blocks on the model.</div>
+  </div>
+
+  <p class="foot">Source: <a href="prompt_flow.mmd">prompt_flow.mmd</a> (same diagram, plain Mermaid) · traced from <code>src/utils/textgen/</code>, <code>src/utils/llm.py</code>, <code>serve.py</code> and <code>index.html</code> as they stand today.</p>
+</div>
+
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'dark',
+  flowchart: { htmlLabels: true, curve: 'linear' },
+  themeVariables: {
+    background: 'transparent',
+    primaryColor: '#17171f',
+    primaryBorderColor: '#55556a',
+    primaryTextColor: '#e8e6df',
+    lineColor: '#9a97a3',
+    textColor: '#e8e6df',
+    fontFamily: 'system-ui, sans-serif'
+  }
+});
+</script>
+</body>
+</html>
